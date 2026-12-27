@@ -2,25 +2,32 @@
 
 A finance signer approves a vendor invoice against a specific Soroban Wasm build. A separate relayer pays the network fee. What happens if the operator upgrades the invoice contract before submission?
 
-This command-line application uses [codepin-sdk](https://www.npmjs.com/package/codepin-sdk) from npm and a small [invoice contract](contract/src/lib.rs) built here. It runs only on Stellar Testnet. It requires no CODEPIN checkout, browser wallet, API key or stored identity.
+This TypeScript application evaluates [CODEPIN](https://github.com/karagozemin/CODEPIN) using [codepin-sdk 0.1.1 from npm](https://www.npmjs.com/package/codepin-sdk) and a small [invoice contract](contract/src/lib.rs) built here. It runs only on Stellar Testnet. It requires no CODEPIN checkout, browser wallet, API key or stored identity.
 
 **Disclosure** — An acquaintance of CODEPIN's repository owner requested this AI-assisted external integration evaluation. It is a disposable experiment. It makes no claim of production adoption, independent security auditing, customer use or endorsement.
 
-[Transaction log and balances](docs/test-log.md) · [Developer review](docs/review.md) · [Unsubmitted dependency issue](docs/issue-draft.md)
+[All 13 Testnet transactions](docs/test-log.md) · [Balances and receipts](docs/test-log.md#payment-outcomes) · [Developer review](docs/review.md) · [Unsubmitted dependency issue](docs/issue-draft.md)
+
+## What we tested
+
+We tested one-off guarded payments with one Ed25519 signer on an OpenZeppelin smart account. The signer, fee payer and upgrade administrator used separate keys in one process. The experiment compared a held V1 approval with a separately signed direct payment and a new V2 approval. We checked balances, receipt versions and the source of the rejection. The scope excluded multisig, passkeys, session policies and mainnet.
 
 ## Reproduce
 
-Use a POSIX shell and Node.js 22.12 or newer with npm. With this repository as the working directory, run the offline checks and optionally query the recorded transactions.
+Use Git, a POSIX shell and Node.js 22.12 or newer with npm. Start in an empty parent directory.
 
 ```sh
+git clone https://github.com/erdem-kocan/stellar-invoice-relay.git
+cd stellar-invoice-relay
 npm ci
 npm test
+# Optional read-only check against Testnet
 npm run verify
 ```
 
 The verifier uses public Testnet RPC and reads the transaction and digest tables in [the log](docs/test-log.md). Historical data can expire. A missing record makes verification inconclusive. You can still run a new experiment while the public deployments are available.
 
-For a fresh run, install [rustup](https://rustup.rs/) and [Stellar CLI](https://developers.stellar.org/docs/tools/cli). The following versions match the build environment. If you already have the CLI, check its version before installing another copy.
+For a fresh run, install [rustup](https://rustup.rs/) and [Stellar CLI](https://developers.stellar.org/docs/tools/cli). The following versions match the build environment. If you already have the matching CLI, skip the Cargo install and PATH commands. Keep the same working directory.
 
 ```sh
 rustup toolchain install 1.95.0 --profile minimal --target wasm32v1-none
