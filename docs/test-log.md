@@ -1,0 +1,83 @@
+# Integration evidence
+
+## Stellar Testnet on 2026-12-27 UTC
+
+Run 1 used the published guard, one disposable OZ signer and a separate fee payer. All asset amounts below are BILL base units. The relayer paid XLM fees. The admin issued BILL and controlled upgrades.
+
+| Stage | Ledger | Network status | Fee in stroops | Transaction |
+| --- | ---: | --- | ---: | --- |
+| funding | 6478197 | SUCCESS | 300 | [b3807a350e](https://stellar.expert/explorer/testnet/tx/b3807a350ed4d0a9f13ace39280cd1250fb3bab133932d8c0875a363489128d0) |
+| upload1 | 6478198 | SUCCESS | 2034669 | [0c8d91a85c](https://stellar.expert/explorer/testnet/tx/0c8d91a85cae22ef999ad234bc2056d18f00c8609234b683cd279d97278ad886) |
+| upload2 | 6478199 | SUCCESS | 2034669 | [d2b8f13f27](https://stellar.expert/explorer/testnet/tx/d2b8f13f27afd1246818d8b469b5d62ff6df0400b48c065177bedf4f7a77d223) |
+| invoice | 6478200 | SUCCESS | 22793 | [111c0c1f17](https://stellar.expert/explorer/testnet/tx/111c0c1f1700eee689c1a9ba842f966fb6cd5575b9c564553586861d719947d4) |
+| verifier | 6478201 | SUCCESS | 15761 | [2520295ccf](https://stellar.expert/explorer/testnet/tx/2520295ccf42dd5595dffd1dd4f6df47d183ecdb9074ec3e249839c06ad99798) |
+| account | 6478202 | SUCCESS | 110771 | [065ecd14d5](https://stellar.expert/explorer/testnet/tx/065ecd14d5548fd3c8de1d6af18ec9a121dc2db746e8e252963b6ac63b079164) |
+| asset | 6478203 | SUCCESS | 54779 | [3e09b2386f](https://stellar.expert/explorer/testnet/tx/3e09b2386fb2c9ab61416d713103e5662427bc27d4fc8c330d4a9bd73c011a70) |
+| mint | 6478204 | SUCCESS | 107998 | [651dc20ac2](https://stellar.expert/explorer/testnet/tx/651dc20ac2d4bf8cc3a1529db41a0df0a1033e481797dd8351e6d05bc2e4fa79) |
+| v1 | 6478205 | SUCCESS | 220824 | [1b6cf41bb3](https://stellar.expert/explorer/testnet/tx/1b6cf41bb37a39db813f7cf6fa8700b9a4ff954f996927f6698a9740e448eba2) |
+| upgrade | 6478207 | SUCCESS | 3842 | [41144e91d3](https://stellar.expert/explorer/testnet/tx/41144e91d3ad0196ae3120a39e48ac8bb4676b92d3f0d823e1d5272cad816c4c) |
+| held | 6478208 | FAILED | 13564 | [cb9da5ed28](https://stellar.expert/explorer/testnet/tx/cb9da5ed288a66e37ee10cb88977e1a41dc362372adf7cd13a0dccdb70cdc3ba) |
+| direct | 6478209 | SUCCESS | 28330 | [92a73f829e](https://stellar.expert/explorer/testnet/tx/92a73f829e5222f8d19323f38e9be2f0ce09962557881c686bc223290825ff89) |
+| reapproved | 6478210 | SUCCESS | 29957 | [83cd0d67d8](https://stellar.expert/explorer/testnet/tx/83cd0d67d8ddc69ceabcb65f2997a1fa2d998a9a062cbefd2d7a93eda4a41262) |
+
+### Public addresses and locally built Wasm SHA-256
+
+```text
+guard CCOONP6Z6K5426S4GEERMFEWRZ6JTAIMKC6VAAE65YSPDHRGBEL6YKNS
+relayer GCCW5EO4UJANLFKXQTMPR2IKFLKVCG7HCDIXO7NXFAI5A77OR325OHIX
+admin GDJAIR5VW6GMVKIHTSSUUJCN7TCLPE64EXZ23MPMLVDW5DUQ5TGLUZU2
+vendor GBSXFCZBSWGBEQBWCDMODD2HKZEUH4LZL2QASZ6TYLVUFQ3HWAQXFEH2
+token CCBMKNZI6UG2SSQ4S6ZWYHOZJFZ4GYYQ2G7PCCM34XNB7XQNG35LZMB6
+v1 9e135afa7428067a528f045866fd6745a14281a29dbb8062e261c9cfc6ac4bf8
+v2 0c2354cdfc45869739b77bc6c4d3bf4727ded4de894f3c9872cfd38c8fdb7d95
+target CDMHVS4OF2BGBLF5ULKSSQVZCFOCV44RE52FPPEPJKQ4FAQTXAPDTFRO
+verifier CAD5E67DIMNS63VDUMKUXHW3KF2JCAZ2S3AKIKQHZVOL465HSO6RNNEI
+account CBUUO5WPV2ZYU74DCMA7LSECAHK5HXSM5CG7CWCPBKTPE5PT4TX4TGPB
+approver GCWH4N6X4B2FN3VJBLYYA2L47TSTKZPZAP6Y7AXYRJLM6LKXTBXEQ5LG
+```
+
+### Signed entries
+
+Each row gives the stage, invoice, last ledger seen immediately before signing and SHA-256 of the signed authorization entry XDR. The relayer submitted the entries later. Signing order is a client observation. Ledger inclusion alone cannot prove when an entry was signed.
+
+```text
+v1 101 6478204 85650987ef6e2134ff80e1b4556a7d1a64d1a744de7889230fa4a6d30781d5a2
+held 102 6478205 9e7b6ba2cf75734bdee72b103cb4b1ac8572412689d72aa4d6028e245400d44e
+direct 103 6478205 912849d6830e6756ecf0a2efe8b259b7adf052ea34608fdbaf9d6b77783b9b7f
+reapproved 102 6478209 aff55e54228edc8f937c81dd3e98241442da1a3484a6cf5971d1e94e28cb8edb
+```
+
+### Payment outcomes
+
+| After | Payer | Vendor | Receipt 101 | Receipt 102 | Receipt 103 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Mint | 1,000 | 0 | 0 | 0 | 0 |
+| Protected 101 on V1 | 875 | 125 | 1 | 0 | 0 |
+| Held 102 after upgrade | 875 | 125 | 1 | 0 | 0 |
+| Direct control 103 | 625 | 375 | 1 | 0 | 2 |
+| Fresh V2 approval for 102 | 375 | 625 | 1 | 2 | 2 |
+
+The client read both token balances and all three receipts via simulation at each checkpoint. Zero means unpaid. Receipt 1 or 2 identifies the code that settled that invoice. Both locally built hashes matched the uploaded bytes. The reported target executable matched V1 before the first payment and V2 after the admin upgrade.
+
+- **Protected 101** transferred 125 with the original reviewed hash.
+- **Held 102** authorized 250. The relayer prepared the envelope before the upgrade. Re-preparing the identical operation after the upgrade raised `SimulationError` with `HostError: Error(Contract, #1)`. This read-only attempt has no transaction hash. The demo then deliberately submitted the original prepared envelope. The network charged 13,564 stroops and returned FAILED. Diagnostics showed the verifier returning, then the account returning from `__check_auth`, then `error` with contract code 1 from the published guard. There was no `fn_call` for `pay`. That evidence supports [ExecutableMismatch](https://github.com/karagozemin/CODEPIN/blob/main/ARCHITECTURE.md). An expired entry, a failed account check or an outdated resource footprint would not establish that result.
+- **Direct 103** authorized the same amount, vendor, token and target before the upgrade. The relayer prepared this separate entry after the upgrade. V2 returned 2 and recorded receipt 2. It used a different invoice ID, invocation and nonce. This is a functional control, not a fee benchmark.
+- **Reapproved 102** used a new signed entry for V2. The same invoice paid exactly once. This controls for a broken replacement contract, a missing trustline and an insolvent payer.
+
+The only submitted failure in the run was the intended rejection. All integration assertions held. Testnet RPC protocol was 30. The table covers every transaction sent by the app. Friendbot funded the relayer separately and the helper did not expose its transaction hash.
+
+### Timing
+
+The workspace clock showed 23:33:44 UTC at the initial environment check and 23:38:07 at the first confirmed protected payment, about **4 minutes 23 seconds**. The demo started at 23:37:16.803 and confirmed that payment after about 50 seconds. The last transaction was confirmed at 23:38:31.960. These are client observations in an AI-assisted session with a preinstalled toolchain and warm system caches. They should not be used to estimate a human developer's setup time.
+
+### Read-only RPC verification
+
+The first `npm run verify` failed locally at the V1 hash comparison. A locally constructed ScVal held a Buffer while RPC deserialization returned Uint8Array with identical bytes. Comparing hex values fixed the checker. A fresh invocation then verified all 13 transaction hashes, ledger numbers, statuses and fees. The four recorded entry digests matched the submitted authorizations. The checker also validated the upgrade argument, invoice terms, returned versions and rejection trace. It does not reconstruct historical balances or independently date signatures.
+
+## Local host on 2026-12-27 UTC
+
+Environment was macOS arm64, Node 24.22.2, npm 11.19.1, TypeScript 7.1.2, Rust 1.95.0, Soroban SDK 28.0.0 and Stellar CLI 27.0.0. The CLI only built Wasm. The TypeScript client submitted transactions.
+
+- An empty npm project installed `codepin-sdk@0.1.1`. A second empty directory reproduced the default dependency path through Stellar SDK 17.4.0 to Axios 1.20.0. npm reported three high-severity entries along that path, with two distinct Axios advisories. This was a dependency report. No exploitability assessment was attempted. With the application's Axios 1.23.0 override, `npm ci` and `npm audit --omit=dev` reported zero known vulnerabilities at run time.
+- Early TypeScript checks failed on Buffer-only assumptions and an invalid ScVal accessor in my client. Accepting Uint8Array, converting hashes explicitly and using `scValToNative` resolved them. The initial contract build warned about a deprecated deployer method. Switching to `update_current_contract` removed the warning. The final locked build produced two 1,536-byte artifacts.
+- `npm test` compiled the client and passed 4 of 4 offline tests, including the real Ed25519 signature check and changed-version and changed-amount negatives. Repeated after `npm ci` with the same result. No mocked authorizations.

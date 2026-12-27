@@ -5,7 +5,8 @@
   "scripts": {
     "test": "tsc && node --test dist/tests/*.test.js",
     "build": "./build.sh",
-    "testnet": "tsc && node dist/src/demo.js"
+    "testnet": "tsc && node dist/src/demo.js",
+    "verify": "tsc && node dist/src/verify.js"
   },
   "type": "module",
   "dependencies": {
