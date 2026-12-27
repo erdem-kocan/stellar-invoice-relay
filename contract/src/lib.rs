@@ -1,6 +1,8 @@
 #![no_std]
 
-use soroban_sdk::{contract, contractimpl, symbol_short, token, Address, BytesN, Env};
+use soroban_sdk::{
+    contract, contractimpl, symbol_short, token, Address, BytesN, ContractExecutable, Env,
+};
 
 #[contract]
 pub struct Invoice;
@@ -20,7 +22,8 @@ impl Invoice {
             .get(&symbol_short!("admin"))
             .unwrap();
         admin.require_auth();
-        env.deployer().update_current_contract_wasm(hash);
+        env.deployer()
+            .update_current_contract(ContractExecutable::Wasm(hash));
     }
 
     // Zero means unpaid. A receipt records which version settled the invoice.
