@@ -1,0 +1,10 @@
+node_modules/
+target/
+dist/
+build/
+.stellar/
+.env*
+*.key
+*.pem
+*.log
+.DS_Store
