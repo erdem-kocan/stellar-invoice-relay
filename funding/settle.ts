@@ -27,7 +27,7 @@ export function paid(before: Balances, after: Balances) {
   assert.equal(after.bill - initial.bill, 1);
 }
 
-async function reconcile(s: State, payer: Keypair) {
+export async function reconcile(s: State, payer: Keypair) {
   // A missing hash or an unavailable ledger blocks further writes.
   for (const a of s.attempts.filter(a => ["fund", "pay"].includes(a.step))) {
     const previous = a.status;
@@ -54,7 +54,7 @@ async function reconcile(s: State, payer: Keypair) {
 
 export async function settle(command: string, s: State, payer: Keypair, owner: Keypair) {
   const action = await reconcile(s, payer);
-  if (command === "status" || action === "paid") return;
+  if (action === "paid") return;
   if (command === "replace") {
     assert.equal(action, "review", "Wait for expiry and reconcile the journal first");
     await review(s, payer, true);

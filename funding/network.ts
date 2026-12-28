@@ -27,11 +27,11 @@ export type State = {
 };
 export type Balances = { input: number; bill: number; poolInput: number; poolBill: number; vendor: number; receipt: number };
 
-export async function network() {
+export async function network(requireSwap = true) {
   const { passphrase } = await net.server.getNetwork();
   assert.equal(passphrase, Networks.TESTNET);
   assert.equal(d.network, Networks.TESTNET);
-  assert.equal(await executableOf(net, d.guard), "wasm:" + wasm.guard);
+  if (requireSwap) assert.equal(await executableOf(net, d.guard), "wasm:" + wasm.guard);
   const v1 = await liveDeployment(net, "guard");
   assert(v1, "V1 guard unavailable");
   return v1;
@@ -75,6 +75,7 @@ export async function sourceTx(s: State, admin: Keypair, step: string, op: xdr.O
 export async function setup() {
   const v1 = await network();
   const code = invoiceCode();
+  assert(!process.env.FRIENDBOT_URL, "Use the default Testnet Friendbot");
   const [admin, vendor, relayer, owner] = Array.from({ length: 4 }, () => Keypair.random());
   const input = new Asset("IN", admin.publicKey());
   const bill = new Asset("BILL", admin.publicKey());

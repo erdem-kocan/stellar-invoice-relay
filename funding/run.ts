@@ -1,6 +1,6 @@
-import { settle } from "./settle.js";
+import { reconcile, settle } from "./settle.js";
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
+import { existsSync, unlinkSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { Address, Keypair } from "@stellar/stellar-sdk";
 import { net } from "../src/testnet.js";
@@ -11,6 +11,7 @@ import { locked, read, save } from "./journal.js";
 async function main() {
   const [, , command, optIn] = process.argv;
   assert.equal(optIn, "--disposable-testnet", "Explicit Testnet opt-in required");
+  assert(["init", "hold", "replace", "pay", "status"].includes(command), "Unknown command");
   const git = (...args: string[]) => execFileSync("git", ["-C", ".local/codepin", ...args], { encoding: "utf8" }).trim();
   assert.equal(git("rev-parse", "HEAD"), "c18c6f964778a304e6080cd2d037a024a88fb824");
   assert.equal(git("status", "--porcelain", "--untracked-files=no"), "");
@@ -21,7 +22,7 @@ async function main() {
     }
     const s: State = read(journal);
     assert.equal(s.orderId, "INV-201");
-    const guard = await network();
+    const guard = await network(command === "hold" || command === "replace");
     assert.equal(guard.id, s.guardV1);
     assert.equal(guard.wasm, s.guardV1Hash);
     for (const attempt of s.attempts.filter(a => a.status === "unknown")) {
@@ -29,6 +30,12 @@ async function main() {
       save(journal, s);
     }
     assert(s.attempts.some(a => a.step === "mint-BILL" && a.status === "SUCCESS"), "Incomplete setup");
+    // Status and duplicate calls can reconcile even after disposable keys are retired.
+    if (command === "status" || s.attempts.some(a => a.step === "pay" && a.status === "SUCCESS")) {
+      const result = await reconcile(s, Keypair.fromPublicKey(s.relayer));
+      if (result === "paid" && existsSync(keys)) unlinkSync(keys);
+      return;
+    }
     const local = read(keys);
     const [owner, payer, admin] = [local.owner, local.relayer, local.admin].map(x => Keypair.fromSecret(x));
     assert.equal(payer.publicKey(), s.relayer);
@@ -42,7 +49,8 @@ async function main() {
       assert.equal(s.pool === "CDDVXGNRSGTUHMYSPZVHWO3DYOZNDTLHPMZSIKT7VCMVI7Y4B7CEO5AE", false);
       return trial(s, payer, admin, owner, p);
     }
-    return settle(command, s, payer, owner);
+    await settle(command, s, payer, owner);
+    if (s.snapshots.paid && existsSync(keys)) unlinkSync(keys);
   });
 }
 
