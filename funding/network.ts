@@ -16,6 +16,7 @@ export const wasm = d.wasm;
 export const invoiceCode = () => readFileSync("build/v1/invoice.wasm");
 export type State = {
   orderId: "INV-201";
+  replacementLedger?: number;
   attempts: Attempt[];
   admin: string; vendor: string; relayer: string;
   verifier: string; owner: string; router: string; pool: string;

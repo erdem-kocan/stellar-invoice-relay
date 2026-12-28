@@ -1,3 +1,4 @@
+import { settle } from "./settle.js";
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { execFileSync } from "node:child_process";
@@ -41,7 +42,7 @@ async function main() {
       assert.equal(s.pool === "CDDVXGNRSGTUHMYSPZVHWO3DYOZNDTLHPMZSIKT7VCMVI7Y4B7CEO5AE", false);
       return trial(s, payer, admin, owner, p);
     }
-    throw Error("Unknown command");
+    return settle(command, s, payer, owner);
   });
 }
 
