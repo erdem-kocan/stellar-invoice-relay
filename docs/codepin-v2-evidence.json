@@ -16,7 +16,10 @@
     "rust": "1.95.0",
     "sorobanSDK": "28.0.0",
     "stellarCLI": "27.0.0",
-    "protocol": 30
+    "protocol": 30,
+    "typescript": "7.1.2",
+    "tsx": "4.23.16",
+    "git": "2.52.0"
   },
   "manifest": {
     "network": "Test SDF Network ; September 2015",
@@ -426,6 +429,24 @@
         },
         "returnValue": "201"
       }
+    }
+  },
+  "localChecks": {
+    "originalTestsPassed": 4,
+    "fundingTestsPassed": 12,
+    "originalReceiptsVerified": 13,
+    "freshReceiptsVerified": 17,
+    "scriptedConsentInTestsOnly": true,
+    "duplicatePayCommand": {
+      "observedLedger": 6491621,
+      "status": "paid",
+      "newSubmissions": 0
+    },
+    "injectedUnknownPaymentOnCopy": {
+      "observedLedger": 6491639,
+      "resolvedPaymentLedger": 6491585,
+      "receipt": 1,
+      "newSubmissions": 0
     }
   }
 }

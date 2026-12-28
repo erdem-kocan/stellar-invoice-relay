@@ -2,13 +2,36 @@
 
 A finance signer approves a vendor invoice against a specific Soroban Wasm build. A separate relayer pays the network fee. What happens if the operator upgrades the invoice contract before submission?
 
-This TypeScript application evaluates [CODEPIN](https://github.com/karagozemin/CODEPIN) using [codepin-sdk 0.1.1 from npm](https://www.npmjs.com/package/codepin-sdk) and a small [invoice contract](contract/src/lib.rs) built here. It runs only on Stellar Testnet. It requires no CODEPIN checkout, browser wallet, API key or stored identity.
+This TypeScript application evaluates [CODEPIN](https://github.com/karagozemin/CODEPIN) using [codepin-sdk 0.1.1 from npm](https://www.npmjs.com/package/codepin-sdk) and a small [invoice contract](contract/src/lib.rs) built here. It runs only on Stellar Testnet. The original V1 experiment requires no CODEPIN checkout, browser wallet, API key or stored identity.
 
 **Disclosure** — An acquaintance of CODEPIN's repository owner requested this AI-assisted external integration evaluation. It is a disposable experiment. It makes no claim of production adoption, independent security auditing, customer use or endorsement.
 
-[All 13 Testnet transactions](docs/test-log.md) · [Balances and receipts](docs/test-log.md#payment-outcomes) · [Developer review](docs/review.md) · [Unsubmitted dependency issue](docs/issue-draft.md)
+[All 13 Testnet transactions](docs/test-log.md) · [Balances and receipts](docs/test-log.md#payment-outcomes) · [Developer review](docs/review.md) · [Dependency issue](https://github.com/karagozemin/CODEPIN/issues/1)
 
-## What we tested
+## Optional V2 funding for invoice 201
+
+CODEPIN’s builder requested this AI-assisted follow-up through an acquaintance. An AI agent ran the CLI. The requester confirmed the replacement hash and vendor payment separately. The treasury exchanged 100 IN for 201 BILL, paid the vendor 200 BILL through V1 and retained one base unit. These were separate Testnet transactions.
+
+From this branch, reproduce the checks without sending transactions. The optional setup fetches CODEPIN at a fixed revision and installs two isolated dependency trees.
+
+```sh
+npm ci
+npm run setup:funding
+npm run test:funding
+npm run verify:funding
+npm run check:mcp
+```
+
+| Source | Result |
+| --- | --- |
+| New Testnet receipts | [Funding](https://stellar.expert/explorer/testnet/tx/f9423b0939b0a04664574139d59f2f04d01824fbf56768b7f1fe7ae4c36dfa86) and [one payment](https://stellar.expert/explorer/testnet/tx/6d4a4d03dfa8499f571e3006cd9b31955f8393bf3bc46397c73c43c43055160d) verified |
+| Enforcing simulations | Exact limits accepted, stale and mid-call changes and both limit violations rejected |
+| Offline relay tests | 12 new, 4 original passed |
+| CODEPIN archive | 16 records checked, three hosted MCP receipts matched |
+
+See the [trial report and opt-in write commands](docs/codepin-v2-review.md) and [evidence JSON](docs/codepin-v2-evidence.json). The original V1 demo below is a separate scenario. Do not run it to resume invoice 201.
+
+## What we tested in the original relay
 
 We tested one-off guarded payments with one Ed25519 signer on an OpenZeppelin smart account. The signer, fee payer and upgrade administrator used separate keys in one process. The experiment compared a held V1 approval with a separately signed direct payment and a new V2 approval. We checked balances, receipt versions and the source of the rejection. The scope excluded multisig, passkeys, session policies and mainnet.
 
