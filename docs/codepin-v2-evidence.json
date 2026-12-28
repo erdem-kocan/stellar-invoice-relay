@@ -1,0 +1,431 @@
+{
+  "provenance": {
+    "relayBase": "80aa5e33f0d42c164d0e369b6ab21ee31520560d",
+    "relaySetup": "a6b52269eba5ee3450d13717eb432fe76e04d578",
+    "relaySettlement": "6d3a88af95e1236fafa3d908ee5a259d0ee91d56",
+    "candidate": "c18c6f964778a304e6080cd2d037a024a88fb824",
+    "dateUTC": "2026-12-28",
+    "operator": "AI operated the CLI and relayed the requester’s explicit Testnet setup, replacement hash and separate payment confirmations. No other human review assumed."
+  },
+  "versions": {
+    "node": "24.22.2",
+    "npm": "11.19.1",
+    "stellarSDK": "17.4.0",
+    "publishedCodepin": "0.1.1",
+    "mcpSDK": "1.32.3",
+    "rust": "1.95.0",
+    "sorobanSDK": "28.0.0",
+    "stellarCLI": "27.0.0",
+    "protocol": 30
+  },
+  "manifest": {
+    "network": "Test SDF Network ; September 2015",
+    "guard": "CBCNHNOZ4LNAPUOP5HREKXYCDDXCPQ3UQOWAGKUYIMSPTLW3775IZCTX",
+    "wasm": {
+      "guard": "e5a031e6d130ebdfda7d364059790e6d225a134c0eac96531f054c1856450dde",
+      "router": "c933e56c540e4e5db33ff445905a22388d065ca8021d9c9e10a376b471420615",
+      "pool": "bc372e103fc47d293b99483f642d9de5bfd0107e7d6b71fb1674164fdcf3e02e",
+      "replacement": "79fc04c8c4949fb99047071ae3ce07adfd010a1f948bf3354e12a198476f69f3",
+      "account": "a17eabdb32c3f9409dad7ea3642af0840b7da0261d473b11f1c8ca074628f5be",
+      "verifier": "992540751358e0cded60098dba3cb9bf5e6b457f752d1c750d7e754bcbdddca8",
+      "threshold": "6c39b2fd4b324081d97d79bb159ba1db33d3853b7e9014053500c078af55cab1",
+      "recipient": "c1f4e846fd2ec2528eb8c2bd8b0e16da1dcf2d64bf383f8da8dc2680f0b7de83",
+      "limit": "5d581ad3793546a20d505df0a42de86f0c2ea428a13ee9be00a4f099d7d389c2"
+    }
+  },
+  "units": {
+    "IN": 7,
+    "BILL": 7,
+    "amounts": "base units",
+    "fees": "XLM stroops"
+  },
+  "order": {
+    "invoice": 201,
+    "amount": 200,
+    "swapInput": 100,
+    "maxDebit": 100,
+    "minCredit": 200,
+    "originalQuote": 200,
+    "replacementQuote": 201,
+    "receiver": "CAM7YSIQKAF2RJZON7D23VHUKATALYCSDNJLGZYY2FLNGZRFOW6FRELF"
+  },
+  "fees": {
+    "fundStroops": "649325",
+    "paymentStroops": "37651",
+    "totalStroops": "1489965"
+  },
+  "trial": {
+    "orderId": "INV-201",
+    "attempts": [
+      {
+        "step": "accounts",
+        "status": "SUCCESS",
+        "hash": "2975a1e5e54fe1e53ac7b1905e50e7ea685f3b0336afea447b8653d9f63899ae",
+        "ledger": 6491536,
+        "feeStroops": "300",
+        "explorer": "https://stellar.expert/explorer/testnet/tx/2975a1e5e54fe1e53ac7b1905e50e7ea685f3b0336afea447b8653d9f63899ae"
+      },
+      {
+        "step": "invoice-code",
+        "status": "SUCCESS",
+        "hash": "9d7b3561c1911930f4d2e616367b46ea4a77c7bc8f10154655fed896d9e0b623",
+        "ledger": 6491537,
+        "feeStroops": "5416",
+        "explorer": "https://stellar.expert/explorer/testnet/tx/9d7b3561c1911930f4d2e616367b46ea4a77c7bc8f10154655fed896d9e0b623"
+      },
+      {
+        "step": "invoice",
+        "status": "SUCCESS",
+        "hash": "243760ad451cee0c1b38cab1cd50eba9e7d99c4bd512f5ab61f42ac3c244687f",
+        "ledger": 6491538,
+        "feeStroops": "33296",
+        "explorer": "https://stellar.expert/explorer/testnet/tx/243760ad451cee0c1b38cab1cd50eba9e7d99c4bd512f5ab61f42ac3c244687f"
+      },
+      {
+        "step": "verifier",
+        "status": "SUCCESS",
+        "hash": "24c9eead8475504ed11ba8fb04812014284ea05632e5e685ccce6a28e484a629",
+        "ledger": 6491539,
+        "feeStroops": "22262",
+        "explorer": "https://stellar.expert/explorer/testnet/tx/24c9eead8475504ed11ba8fb04812014284ea05632e5e685ccce6a28e484a629"
+      },
+      {
+        "step": "owner",
+        "status": "SUCCESS",
+        "hash": "82f622a72522613b8e86d7351ffcb9b9391168629cc2f6d85533906c1d9551c3",
+        "ledger": 6491540,
+        "feeStroops": "166784",
+        "explorer": "https://stellar.expert/explorer/testnet/tx/82f622a72522613b8e86d7351ffcb9b9391168629cc2f6d85533906c1d9551c3"
+      },
+      {
+        "step": "router",
+        "status": "SUCCESS",
+        "hash": "97b362531e2caa6d2c664116bf894b70c548ffebe30db14930c0802ac9b5c42b",
+        "ledger": 6491541,
+        "feeStroops": "22260",
+        "explorer": "https://stellar.expert/explorer/testnet/tx/97b362531e2caa6d2c664116bf894b70c548ffebe30db14930c0802ac9b5c42b"
+      },
+      {
+        "step": "pool",
+        "status": "SUCCESS",
+        "hash": "b8b2ebad29960a53ce527f55123880fb30c5c32d653cd423fc827f8c08e98237",
+        "ledger": 6491542,
+        "feeStroops": "22275",
+        "explorer": "https://stellar.expert/explorer/testnet/tx/b8b2ebad29960a53ce527f55123880fb30c5c32d653cd423fc827f8c08e98237"
+      },
+      {
+        "step": "IN",
+        "status": "SUCCESS",
+        "hash": "85e99ef47f7d4a3eda678d892d48824e91f5376c64dd676db66e428064e0041b",
+        "ledger": 6491543,
+        "feeStroops": "83859",
+        "explorer": "https://stellar.expert/explorer/testnet/tx/85e99ef47f7d4a3eda678d892d48824e91f5376c64dd676db66e428064e0041b"
+      },
+      {
+        "step": "BILL",
+        "status": "SUCCESS",
+        "hash": "7474b536a1a981622e18966b25667efa48493c94d10d07dfd6cfdc4ac3aaed6d",
+        "ledger": 6491544,
+        "feeStroops": "84535",
+        "explorer": "https://stellar.expert/explorer/testnet/tx/7474b536a1a981622e18966b25667efa48493c94d10d07dfd6cfdc4ac3aaed6d"
+      },
+      {
+        "step": "quote",
+        "status": "SUCCESS",
+        "hash": "c8073bac710797f819699f2ddcebf203516488aa7fb1237abcac21349c72d42c",
+        "ledger": 6491545,
+        "feeStroops": "10354",
+        "explorer": "https://stellar.expert/explorer/testnet/tx/c8073bac710797f819699f2ddcebf203516488aa7fb1237abcac21349c72d42c"
+      },
+      {
+        "step": "mint-IN",
+        "status": "SUCCESS",
+        "hash": "63c1d0831510f3720f4ffcbfd3aaf1188c1ea77a785c8285c3a5a83bf1da3329",
+        "ledger": 6491546,
+        "feeStroops": "168001",
+        "explorer": "https://stellar.expert/explorer/testnet/tx/63c1d0831510f3720f4ffcbfd3aaf1188c1ea77a785c8285c3a5a83bf1da3329"
+      },
+      {
+        "step": "mint-BILL",
+        "status": "SUCCESS",
+        "hash": "7bcba05452be88f98164c26f67f1e4742ba9b424e1aaaba7304a0950df57827a",
+        "ledger": 6491547,
+        "feeStroops": "168011",
+        "explorer": "https://stellar.expert/explorer/testnet/tx/7bcba05452be88f98164c26f67f1e4742ba9b424e1aaaba7304a0950df57827a"
+      },
+      {
+        "step": "cap-99",
+        "hash": null,
+        "status": "held",
+        "expiry": 6491563,
+        "entryDigest": "955d59df281fd64523b31608352a44a4f69dc867c5197df346b46f44487c9f6e",
+        "explorer": null
+      },
+      {
+        "step": "floor-201",
+        "hash": null,
+        "status": "held",
+        "expiry": 6491563,
+        "entryDigest": "eb9239aa221a3c8c0b5404f660c6e7be41442666ea86413916be3c156261900f",
+        "explorer": null
+      },
+      {
+        "step": "post-on",
+        "status": "SUCCESS",
+        "hash": "acddbe0fe529ed8645fb03e741cc6b382ff826d881d6cde8bed03dd510980380",
+        "ledger": 6491552,
+        "feeStroops": "9100",
+        "explorer": "https://stellar.expert/explorer/testnet/tx/acddbe0fe529ed8645fb03e741cc6b382ff826d881d6cde8bed03dd510980380"
+      },
+      {
+        "step": "mid-call",
+        "hash": null,
+        "status": "held",
+        "expiry": 6491564,
+        "entryDigest": "5c9f33430b119c37d7226ae63eb4ea3d82be0e41f6e182e697cd911d12d5b6b3",
+        "explorer": null
+      },
+      {
+        "step": "post-off",
+        "status": "SUCCESS",
+        "hash": "1cc627061d3d0ab299e6c7067a42317b382721bf2f8c473099b84a292a8b1fb9",
+        "ledger": 6491553,
+        "feeStroops": "2934",
+        "explorer": "https://stellar.expert/explorer/testnet/tx/1cc627061d3d0ab299e6c7067a42317b382721bf2f8c473099b84a292a8b1fb9"
+      },
+      {
+        "step": "original",
+        "hash": null,
+        "status": "refused",
+        "expiry": 6491565,
+        "entryDigest": "09e3f95cf215e73aa00301ace07d666742db6e92fb187721da9c4e0c9125e58c",
+        "explorer": null
+      },
+      {
+        "step": "upgrade",
+        "status": "SUCCESS",
+        "hash": "8994342dfa5caca2f1ed4572621b1a909a4a087fe1b5bf0d3668e2b3802126e8",
+        "ledger": 6491555,
+        "feeStroops": "3602",
+        "explorer": "https://stellar.expert/explorer/testnet/tx/8994342dfa5caca2f1ed4572621b1a909a4a087fe1b5bf0d3668e2b3802126e8"
+      },
+      {
+        "step": "fund",
+        "status": "SUCCESS",
+        "hash": "f9423b0939b0a04664574139d59f2f04d01824fbf56768b7f1fe7ae4c36dfa86",
+        "expiry": 6491584,
+        "entryDigest": "1431feb364e159cbafb5f8c78af29997a2ea92ff607ceb31e5a8303a300d153f",
+        "ledger": 6491574,
+        "feeStroops": "649325",
+        "explorer": "https://stellar.expert/explorer/testnet/tx/f9423b0939b0a04664574139d59f2f04d01824fbf56768b7f1fe7ae4c36dfa86"
+      },
+      {
+        "step": "pay",
+        "status": "SUCCESS",
+        "hash": "6d4a4d03dfa8499f571e3006cd9b31955f8393bf3bc46397c73c43c43055160d",
+        "expiry": 6491596,
+        "entryDigest": "3c3399f75fa8f60d9370aac333ece780314a91bc38cbf69fe9669ec366833365",
+        "ledger": 6491585,
+        "feeStroops": "37651",
+        "explorer": "https://stellar.expert/explorer/testnet/tx/6d4a4d03dfa8499f571e3006cd9b31955f8393bf3bc46397c73c43c43055160d"
+      }
+    ],
+    "simulations": [
+      {
+        "name": "cap-99",
+        "stage": "simulation",
+        "ledger": 6491551,
+        "hash": null,
+        "status": "rejected",
+        "output": null,
+        "decision": {
+          "stage": "simulation",
+          "reason": "terms",
+          "action": "review",
+          "emitter": "CBCNHNOZ4LNAPUOP5HREKXYCDDXCPQ3UQOWAGKUYIMSPTLW3775IZCTX",
+          "code": 4206
+        }
+      },
+      {
+        "name": "floor-201",
+        "stage": "simulation",
+        "ledger": 6491551,
+        "hash": null,
+        "status": "rejected",
+        "output": null,
+        "decision": {
+          "stage": "simulation",
+          "reason": "terms",
+          "action": "review",
+          "emitter": "CBCNHNOZ4LNAPUOP5HREKXYCDDXCPQ3UQOWAGKUYIMSPTLW3775IZCTX",
+          "code": 4207
+        }
+      },
+      {
+        "name": "mid-call",
+        "stage": "simulation",
+        "ledger": 6491552,
+        "hash": null,
+        "status": "rejected",
+        "output": null,
+        "decision": {
+          "stage": "simulation",
+          "reason": "version",
+          "action": "review",
+          "emitter": "CBCNHNOZ4LNAPUOP5HREKXYCDDXCPQ3UQOWAGKUYIMSPTLW3775IZCTX",
+          "code": 4205
+        }
+      },
+      {
+        "name": "exact",
+        "stage": "simulation",
+        "ledger": 6491553,
+        "hash": null,
+        "status": "simulated",
+        "output": 200,
+        "decision": null
+      },
+      {
+        "name": "stale",
+        "stage": "simulation",
+        "ledger": 6491555,
+        "hash": null,
+        "status": "rejected",
+        "output": null,
+        "decision": {
+          "stage": "simulation",
+          "reason": "version",
+          "action": "review",
+          "emitter": "CBCNHNOZ4LNAPUOP5HREKXYCDDXCPQ3UQOWAGKUYIMSPTLW3775IZCTX",
+          "code": 4204
+        }
+      }
+    ],
+    "snapshots": {
+      "before": {
+        "input": 100,
+        "bill": 0,
+        "poolInput": 0,
+        "poolBill": 1000,
+        "vendor": 0,
+        "receipt": 0
+      },
+      "refused": {
+        "input": 100,
+        "bill": 0,
+        "poolInput": 0,
+        "poolBill": 1000,
+        "vendor": 0,
+        "receipt": 0
+      },
+      "funded": {
+        "input": 0,
+        "bill": 201,
+        "poolInput": 100,
+        "poolBill": 799,
+        "vendor": 0,
+        "receipt": 0
+      },
+      "paid": {
+        "input": 0,
+        "bill": 1,
+        "poolInput": 100,
+        "poolBill": 799,
+        "vendor": 200,
+        "receipt": 1
+      }
+    },
+    "admin": "GDN3VQCRXYEKQZRKWYXX23OOMR4XG6MBJYF577INY6JXAU2ZAY7M6FTZ",
+    "vendor": "GAK3YQRCOY4N2IRPKVLEO3PFFHESJIFSUTB753N2MIHB2FLXUFDMOV6M",
+    "relayer": "GBBRGQLJYQ4K7S3GHGUQUMDBYNKAZBB5SF6SSELA6NPHBTWNOOE4YDVT",
+    "input": "CBVKARMS3YRT6XTS5CZLECAQ6LEBOMP6OV5GE65C5UOJZRNE4XHLIY7J",
+    "bill": "CCLJWPIX3BHDPN2C2JZNXGUGLRKAG6U3CHLBRJUIWIW7IIOWER7KLQWA",
+    "invoiceHash": "9e135afa7428067a528f045866fd6745a14281a29dbb8062e261c9cfc6ac4bf8",
+    "guardV1": "CCOONP6Z6K5426S4GEERMFEWRZ6JTAIMKC6VAAE65YSPDHRGBEL6YKNS",
+    "guardV1Hash": "634d6cff545cdd6411365994b17bc586f6272f109ce0a385b256020100d44363",
+    "owner": "CAM7YSIQKAF2RJZON7D23VHUKATALYCSDNJLGZYY2FLNGZRFOW6FRELF",
+    "verifier": "CADWYIZUDFUPYQSEAJTGPU3JWZEFO5RPOVEON4LKZTBAZNILD64WHMWQ",
+    "invoice": "CDECQNGY64PUJ3ODIZ64IJPQRI6DVL2IW7PUR5MUD6YEDRLPFGVUQDUT",
+    "router": "CBS6GSZPBFOV4CGLWX43KBURB33TT2SPKF4TZE6ZIYH6AC5BQPFUITVV",
+    "pool": "CDUD6W6INUYRSQNR55CPGN3A3T5HIRJDH6D5UWOLVCML64HGP77NWEUH",
+    "replacementLedger": 6491572
+  },
+  "delta": {
+    "fund": {
+      "treasuryIN": -100,
+      "treasuryBILL": 201,
+      "poolIN": 100,
+      "poolBILL": -201
+    },
+    "pay": {
+      "treasuryBILL": -200,
+      "vendorBILL": 200,
+      "receipt": 1
+    },
+    "surplusBILL": 1
+  },
+  "archiveOnly": {
+    "candidateAdapterTests": 2,
+    "verifiedRecords": 16,
+    "mcpChecks": [
+      "compare_swap: short-credit",
+      "inspect_approval: exact"
+    ],
+    "hostedRecords": {
+      "exact": {
+        "hash": "4661a95d7b553a39d292fe94aa626a4ee4d65cfd99c1eb732961a71eea79ae18",
+        "ledger": 6490048,
+        "status": "SUCCESS",
+        "feeStroops": "20228",
+        "guardError": null,
+        "wallet": {
+          "IN": -100,
+          "OUT": 200
+        },
+        "pool": {
+          "IN": 100,
+          "OUT": -200
+        },
+        "returnValue": "200",
+        "cpuInstructions": 5234604,
+        "xdrBytes": {
+          "authorizationEntry": 1668,
+          "transaction": 3880,
+          "envelope": 3960
+        }
+      },
+      "before": {
+        "hash": "32b51594ad0861357c3da653a8593db857f240be6fc9a2fefcd3b81132a85f0f",
+        "ledger": 6490058,
+        "status": "FAILED",
+        "feeStroops": "22712",
+        "guardError": 4204,
+        "wallet": {
+          "IN": 0,
+          "OUT": 0
+        },
+        "pool": {
+          "IN": 0,
+          "OUT": 0
+        },
+        "returnValue": null
+      },
+      "fresh": {
+        "hash": "77894674b5ae8d0bd1ead65fb717a03ea7df20936d7958c2a922b72d74e1cf80",
+        "ledger": 6490061,
+        "status": "SUCCESS",
+        "feeStroops": "21108",
+        "guardError": null,
+        "wallet": {
+          "IN": -100,
+          "OUT": 201
+        },
+        "pool": {
+          "IN": 100,
+          "OUT": -201
+        },
+        "returnValue": "201"
+      }
+    }
+  }
+}
