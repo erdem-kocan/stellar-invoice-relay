@@ -6,13 +6,13 @@ This TypeScript application evaluates [CODEPIN](https://github.com/karagozemin/C
 
 **Disclosure** — An acquaintance of CODEPIN's repository owner requested this AI-assisted external integration evaluation. It is a disposable experiment. It makes no claim of production adoption, independent security auditing, customer use or endorsement.
 
-[All 13 Testnet transactions](docs/test-log.md) · [Balances and receipts](docs/test-log.md#payment-outcomes) · [Developer review](docs/review.md) · [Dependency issue](https://github.com/karagozemin/CODEPIN/issues/1)
+[Original 13 Testnet transactions](docs/test-log.md) · [Balances and receipts](docs/test-log.md#payment-outcomes) · [Developer review](docs/review.md) · [Dependency issue](https://github.com/karagozemin/CODEPIN/issues/1)
 
 ## Optional V2 funding for invoice 201
 
 CODEPIN’s builder requested this AI-assisted follow-up through an acquaintance. An AI agent ran the CLI. The requester confirmed the replacement hash and vendor payment separately. The treasury exchanged 100 IN for 201 BILL, paid the vendor 200 BILL through V1 and retained one base unit. These were separate Testnet transactions.
 
-From this branch, reproduce the checks without sending transactions. The optional setup fetches CODEPIN at a fixed revision and installs two isolated dependency trees.
+Run these checks from the repository root on `main`. They do not submit transactions. The optional setup fetches CODEPIN at a fixed revision and installs two isolated dependency trees.
 
 ```sh
 npm ci
