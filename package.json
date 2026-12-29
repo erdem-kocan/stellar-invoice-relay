@@ -12,6 +12,7 @@
     "test:route": ".local/codepin/sdk/node_modules/.bin/tsx --test funding/*.test.ts",
     "fund": "tsc && RELAY_DEPLOYMENT=experimental .local/codepin/sdk/node_modules/.bin/tsx funding/run.ts",
     "fund:attested": "tsc && RELAY_DEPLOYMENT=attested .local/codepin/sdk/node_modules/.bin/tsx funding/run.ts",
+    "verify:attested": "tsc && node funding/verify.mjs --attested",
     "verify:funding": "tsc && node funding/verify.mjs",
     "check:mcp": "node funding/mcp/check.mjs"
   },

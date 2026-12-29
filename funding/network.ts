@@ -3,7 +3,7 @@ import { randomBytes } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { Address, Asset, Keypair, Networks, Operation, TransactionBuilder, scValToNative, xdr, type Transaction } from "@stellar/stellar-sdk";
 import { ed25519Signer, executableOf, friendbot, i128, invokeOp, liveDeployment, signerScVal } from "codepin-sdk";
-import { route } from "./deployment.js";
+import { route, fundingAction } from "./deployment.js";
 import { addr, sha256 } from "../src/approval.js";
 import { net } from "../src/testnet.js";
 import { save, type Attempt } from "./journal.js";
@@ -43,6 +43,10 @@ export async function lookup(a: Attempt) {
   const result = await net.server.getTransaction(a.hash);
   if (result.status === "NOT_FOUND") throw Error("Unknown outcome. Keep locked against retry.");
   assert.equal(result.txHash, a.hash);
+  if (a.step === "fund" && result.status === "FAILED") {
+    a.action = fundingAction("failed", result.diagnosticEventsXdr);
+    console.log("Funding stopped", a.action);
+  }
   a.status = result.status;
   a.ledger = result.ledger;
   a.feeStroops = String(result.resultXdr.feeCharged);

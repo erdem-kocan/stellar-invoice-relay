@@ -1,3 +1,4 @@
+import type { fundingAction } from "./deployment.js";
 import { mkdirSync, readFileSync, renameSync, rmdirSync, writeFileSync } from "node:fs";
 import { randomUUID } from "node:crypto";
 
@@ -9,6 +10,7 @@ export type Attempt = {
   expiry?: number;
   ledger?: number;
   feeStroops?: string;
+  action?: ReturnType<typeof fundingAction>;
   entryDigest?: string;
 };
 

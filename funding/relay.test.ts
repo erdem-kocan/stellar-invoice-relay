@@ -4,8 +4,10 @@ import { mkdtempSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { randomBytes } from "node:crypto";
-import { Address, Keypair, Networks } from "@stellar/stellar-sdk";
-import { route } from "./deployment.js";
+import { Address, Keypair, Networks, xdr } from "@stellar/stellar-sdk";
+import { archive } from "../.local/codepin/sdk/validation/archive.js";
+import fleet from "../.local/codepin/docs/review/fleet.json" with { type: "json" };
+import { checkJournal, configure, fundingAction, route } from "./deployment.js";
 import { compareSwap, decodeSwap } from "../.local/codepin/sdk/src/index.js";
 import { d, wasm } from "./network.js";
 import { confirm, deltas, locked, nextStep, read, save, type Attempt } from "./journal.js";
@@ -119,4 +121,42 @@ test("concurrent writer fails and a restarted reader sees the pending hash", asy
     assert.equal(read(path)[0].hash, swap.hash);
     assert.equal(nextStep(read(path), 0, 150), "lookup");
   });
+});
+
+const other = configure(route.name === "attested" ? "experimental" : "attested");
+
+test("same Wasm on two deployments does not make signed funding orders portable", async () => {
+  assert.equal(d.wasm.guard, other.manifest.wasm.guard);
+  assert.notEqual(d.guard, other.manifest.guard);
+  const foreign = { ...t, guard: other.manifest.guard };
+  await assert.rejects(route.adapter.invoiceQuote(signer, foreign), /Unexpected network or guard/);
+  await assert.rejects(signSwap(foreign, false, profile, signer, 100));
+  assert.throws(() => checkOrder(encoded, profile, foreign, old, 101), /configuration/);
+  assert.throws(() => other.adapter.checkOrder(encoded, { ...profile, guard: foreign.guard }, foreign, old, 101),
+    /Unexpected account or guard/);
+  assert.throws(() => replacement(foreign, old, fresh, wasm.replacement), /configuration/);
+});
+
+test("only the selected guard can send a known failure to finance", () => {
+  const original = archive("swaps").rows.before.receipt.diagnostics;
+  const shared = fleet.stale.receipt.diagnostics;
+  const [ours, theirs] = route.name === "attested" ? [shared, original] : [original, shared];
+  assert.deepEqual(nextAction("failed", ours), { kind: "owner-review", code: 4204 });
+  const decoded = (raw: string) => xdr.DiagnosticEvent.fromXDR(raw, "base64");
+  assert.deepEqual(fundingAction("failed", ours.map(decoded)), { kind: "owner-review", code: 4204 });
+  assert.equal(fundingAction("failed", theirs.map(decoded)).kind, "hold");
+  assert.equal(fundingAction("simulation", undefined).kind, "hold");
+  assert.equal(fundingAction("unknown", ours.map(decoded)).kind, "lookup-receipt");
+  assert.equal(nextAction("failed", [...theirs, ...ours]).kind, "hold");
+  assert.equal(nextAction("failed", ["invalid", ...ours]).kind, "hold");
+  assert.equal(nextAction("unknown", ours).kind, "lookup-receipt");
+});
+
+test("a restart cannot move the journal to a different guard", () => {
+  assert.throws(() => configure("auto"), /Unknown funding deployment/);
+  checkJournal({ orderId: route.orderId, swapGuard: d.guard });
+  assert.throws(() => checkJournal({ orderId: other.orderId, swapGuard: d.guard }), /Unexpected order/);
+  assert.throws(() => checkJournal({ orderId: route.orderId, swapGuard: other.manifest.guard }), /journal guard/);
+  if (route.name === "experimental") checkJournal({ orderId: "INV-201" });
+  else assert.throws(() => checkJournal({ orderId: "INV-202" }), /journal guard/);
 });

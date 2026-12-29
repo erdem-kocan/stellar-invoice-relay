@@ -5,12 +5,18 @@ import { Address, Asset, Networks, StrKey, Transaction, scValToNative } from "@s
 import { net } from "../dist/src/testnet.js";
 import { sha256 } from "../dist/src/approval.js";
 
-const evidence = JSON.parse(readFileSync("docs/codepin-v2-evidence.json", "utf8"));
-const local = process.argv[2] === "--local";
-const s = local ? JSON.parse(readFileSync(".local/INV-201/journal.json", "utf8")) : evidence.trial;
-const { guard, wasm } = evidence.manifest;
+const args = process.argv.slice(2);
+assert(args.every(a => a === "--attested" || a === "--local"), "Unknown verification option");
+const local = args.includes("--local");
+const attested = args.includes("--attested");
+const invoiceId = attested ? 202 : 201;
+const read = path => JSON.parse(readFileSync(path, "utf8"));
+const evidence = local && attested ? null : read(attested ? "docs/inv-202.json" : "docs/codepin-v2-evidence.json");
+const s = local ? read(`.local/INV-${invoiceId}/journal.json`) : evidence.trial;
+const { guard, wasm } = attested ? read(".local/codepin/deployments/testnet-v2-attested.json") : evidence.manifest;
+if (attested || s.swapGuard !== undefined) assert.equal(s.swapGuard, guard);
 assert.equal((await net.server.getNetwork()).passphrase, Networks.TESTNET);
-assert.equal(s.orderId, "INV-201");
+assert.equal(s.orderId, "INV-" + invoiceId);
 assert.equal(new Asset("IN", s.admin).contractId(Networks.TESTNET), s.input);
 assert.equal(new Asset("BILL", s.admin).contractId(Networks.TESTNET), s.bill);
 const address = id => Address.fromScAddress(id).toString();
@@ -36,7 +42,7 @@ function checkBalances(op, step) {
     const contract = address(cd.contract);
     const [tag, holder] = scValToNative(cd.key);
     if (contract === s.invoice) {
-      assert.deepEqual([tag, holder], [s.owner, 201]);
+      assert.deepEqual([tag, holder], [s.owner, invoiceId]);
       changes.push([type, "receipt", scValToNative(cd.val)]);
     } else if (tag === "Balance") {
       const asset = contract === s.bill ? "bill" : contract === s.input ? "input" : "?";
@@ -101,6 +107,12 @@ for (const a of s.attempts) {
   assert.deepEqual(call.toXDR(), op.auth[0].rootInvocation.function.contractFn.toXDR());
   if (a.step === "fund") {
     assert(r.ledger >= s.replacementLedger && successful.has("upgrade"));
+    // Published records omit the nonce of the unsent authorization.
+    if (local) {
+      assert.equal(typeof old.nonce, "string");
+      assert.notEqual(a.nonce, old.nonce);
+      assert.equal(String(credential.nonce), a.nonce);
+    }
     assert.equal(address(call.contractAddress), guard);
     assert.equal(call.functionName.toString(), "swap_v2");
     assert.deepEqual(args.slice(0, 3), [s.owner, s.router, {
@@ -119,7 +131,7 @@ for (const a of s.attempts) {
     assert.equal(address(call.contractAddress), s.guardV1);
     assert.equal(call.functionName.toString(), "call");
     args[2][1] = hex(args[2][1]);
-    assert.deepEqual(args, [s.owner, s.invoice, ["Wasm", s.invoiceHash], "pay", [s.owner, 201, s.bill, s.vendor, 200n]]);
+    assert.deepEqual(args, [s.owner, s.invoice, ["Wasm", s.invoiceHash], "pay", [s.owner, invoiceId, s.bill, s.vendor, 200n]]);
     assert.deepEqual(moves, [[s.bill, s.owner, s.vendor, "BILL:" + s.admin, 200n]]);
     assert.equal(scValToNative(r.returnValue), 1);
   }

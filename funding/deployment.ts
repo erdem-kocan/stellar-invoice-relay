@@ -21,3 +21,9 @@ export function checkJournal(s: { orderId: string; swapGuard?: string }) {
   if (route.name === "experimental" && s.swapGuard === undefined) return;
   assert.equal(s.swapGuard, route.manifest.guard, "Unexpected journal guard");
 }
+
+// The published Stellar client returns decoded events. Cross the SDK boundary as XDR.
+export function fundingAction(stage: "simulation" | "failed" | "unknown",
+  events: readonly { toXDR(format: "base64"): string }[] = []) {
+  return route.adapter.nextAction(stage, events.map(event => event.toXDR("base64")));
+}

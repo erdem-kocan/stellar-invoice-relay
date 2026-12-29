@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import { createInterface } from "node:readline/promises";
 import { Keypair, scValToNative, xdr } from "@stellar/stellar-sdk";
-import { ed25519Signer } from "codepin-sdk";
+import { ed25519Signer, SimulationError } from "codepin-sdk";
 import { approve, sha256 } from "../src/approval.js";
 import { prepareRelay } from "../src/relay.js";
 import { net } from "../src/testnet.js";
-import { route } from "./deployment.js";
+import { route, fundingAction } from "./deployment.js";
 import { confirm, deltas, nextStep, save } from "./journal.js";
 import { invoiceCode, journal, lookup, send, snapshot, wasm, type State, type Balances } from "./network.js";
 import { initial, profile, review, signSwap, terms } from "./swap.js";
@@ -67,7 +67,15 @@ export async function settle(command: string, s: State, payer: Keypair, owner: K
     assert(s.attempts.every(a => !a.expiry || a.expiry < ledger));
     const { op, meta } = await signSwap(terms(s), true, p, owner, ledger);
     assert(s.attempts.every(a => a.nonce !== meta.nonce));
-    const { tx, sim } = await net.prepare(payer, op, "enforce");
+    const { tx, sim } = await net.prepare(payer, op, "enforce").catch(error => {
+      if (error instanceof SimulationError) {
+        const action = fundingAction("simulation", error.sim.events);
+        s.simulations.push({ name: "replacement", ledger: error.sim.latestLedger, hash: null, action });
+        save(journal, s);
+        console.log("Funding stopped before submission", action);
+      }
+      throw error;
+    });
     assert.equal(Number(scValToNative(sim.result!.retval)), 201);
     s.replacementLedger = ledger;
     const result = await send(s, "fund", tx, meta);
