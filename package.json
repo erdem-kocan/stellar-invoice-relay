@@ -14,6 +14,7 @@
     "fund:attested": "tsc && RELAY_DEPLOYMENT=attested .local/codepin/sdk/node_modules/.bin/tsx funding/run.ts",
     "verify:attested": "tsc && node funding/verify.mjs --attested",
     "verify:funding": "tsc && node funding/verify.mjs",
+    "check:fleet": "RELAY_DEPLOYMENT=attested .local/codepin/sdk/node_modules/.bin/tsx funding/fleet.ts",
     "check:mcp": "node funding/mcp/check.mjs"
   },
   "type": "module",

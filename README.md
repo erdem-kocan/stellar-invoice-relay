@@ -10,13 +10,24 @@ This TypeScript application evaluates [CODEPIN](https://github.com/karagozemin/C
 
 ## Would Fleet help Invoice Relay?
 
-**Yes, while a funding order waits for submission.** The most useful part of the [Fleet demo](https://codepin-app.vercel.app/#/fleet/held) is the direct pool beside the five shared pools. One publication can change all five without changing their addresses. Even a quote of 201 OUT against a minimum of 200 says nothing about whether finance approved the new code.
+**Yes, when a signed funding order sits in a queue.** A better quote still needs review if the code behind the pool changed. In the [Fleet demo](https://codepin-app.vercel.app/#/fleet/held), five pools share code but the held order selects just one. A relay should check the pins on each queued route and leave unrelated orders alone.
 
-For a queue, recheck each order’s signed pins before spending the relay fee. Flag orders whose pool hash changed and leave unrelated routes alone. The held swap only used pool 1. If a submission times out, look up the saved transaction hash first. If funding succeeded and the vendor payment failed, retry only the payment.
+### Follow-up on guard selection
 
-**One change would make integration easier.** Let the [invoice adapter](https://github.com/karagozemin/CODEPIN/blob/7c816dee1b357b24346faa88fdda30ee400e3aad/sdk/review/invoice.ts) take one trusted deployment for quoting, order checks and error handling. Today it assumes the experimental guard, so Fleet’s version error lands in a generic hold. Show how to use the attested guard to send a confirmed mismatch back to finance while keeping errors from unknown contracts on hold.
+The [original finding](https://github.com/erdem-kocan/stellar-invoice-relay/blob/45263b1e43a668c91e2918d6edb6504241429c1d/README.md#would-fleet-help-invoice-relay) is resolved for this integration. We now use [CODEPIN’s adapter factory](https://github.com/karagozemin/CODEPIN/blob/c50e3aef7b5bcdeaa729f78c6eaf231a7ee3e864/sdk/review/invoice.ts) in the funding CLI. The two guards have identical Wasm hashes and different addresses. Selecting the address up front lets us route a recognized version error back to finance while keeping an identical error from the other deployment on hold.
 
-[AI-assisted replay and read-only checks](docs/test-log.md#fleet-review) · No new swap or invoice payment.
+| CLI | Invoice | Funding adapter | Local journal directory |
+| --- | --- | --- | --- |
+| `npm run fund` | INV-201 | Experimental | `.local/INV-201` |
+| `npm run fund:attested` | INV-202 | Attested | `.local/INV-202` |
+
+The [deployment selection](funding/deployment.ts) applies to quotes, signed orders, pool replacements and diagnostics. Each command checks the order identity when resuming. An unknown submission still needs a receipt lookup. If the treasury already received BILL, retrying a failed vendor payment must skip the swap.
+
+**What still costs integration time** is explaining a hold. `nextAction` returns the same `hold` for missing diagnostics and an unfamiliar guard. Our [simulation code](funding/swap.ts) also calls `relayDecision` to capture the emitter and reason for the operator. Returning that detail alongside the action would save a second decode. Packaging the adapter with the SDK would also remove the pinned source checkout and separate build.
+
+This requested, AI-operated Testnet exercise uses a disposable single-signer OZ account. It covers funding and a separate V1 payment path. A treasury that requires both to happen atomically needs a different design.
+
+[Integration checks and reproduction](docs/test-log.md#attested-invoice-adapter) · [Earlier Fleet replay](docs/test-log.md#fleet-review)
 
 ## Optional V2 funding for invoice 201
 

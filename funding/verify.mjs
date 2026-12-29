@@ -1,19 +1,31 @@
 // Read-only RPC check. A simulation has no receipt and is never counted here.
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { Address, Asset, Networks, StrKey, Transaction, scValToNative } from "@stellar/stellar-sdk";
 import { net } from "../dist/src/testnet.js";
 import { sha256 } from "../dist/src/approval.js";
 
 const args = process.argv.slice(2);
-assert(args.every(a => a === "--attested" || a === "--local"), "Unknown verification option");
+assert(args.every(a => ["--attested", "--local", "--through-upgrade", "--through-fund"].includes(a)),
+  "Unknown verification option");
+assert(!(args.includes("--through-upgrade") && args.includes("--through-fund")));
 const local = args.includes("--local");
 const attested = args.includes("--attested");
 const invoiceId = attested ? 202 : 201;
 const read = path => JSON.parse(readFileSync(path, "utf8"));
 const evidence = local && attested ? null : read(attested ? "docs/inv-202.json" : "docs/codepin-v2-evidence.json");
 const s = local ? read(`.local/INV-${invoiceId}/journal.json`) : evidence.trial;
-const { guard, wasm } = attested ? read(".local/codepin/deployments/testnet-v2-attested.json") : evidence.manifest;
+const target = attested && !local ? evidence.through : "pay";
+assert(["upgrade", "fund", "pay"].includes(target));
+const through = args.includes("--through-upgrade") ? "upgrade" : args.includes("--through-fund") ? "fund" : target;
+function attestedManifest() {
+  const revision = readFileSync("funding/codepin-revision", "utf8").trim();
+  if (!local) assert.equal(evidence.codepin, revision);
+  return JSON.parse(execFileSync("git", ["-C", ".local/codepin", "show",
+    revision + ":deployments/testnet-v2-attested.json"], { encoding: "utf8" }));
+}
+const { guard, wasm } = attested ? attestedManifest() : evidence.manifest;
 if (attested || s.swapGuard !== undefined) assert.equal(s.swapGuard, guard);
 assert.equal((await net.server.getNetwork()).passphrase, Networks.TESTNET);
 assert.equal(s.orderId, "INV-" + invoiceId);
@@ -25,7 +37,10 @@ const key = account => StrKey.encodeEd25519PublicKey(account.value.value);
 const successful = new Set();
 let total = 0n, last = 0, transfers = 0;
 const old = s.attempts.find(a => a.step === "original");
-assert(old.status === "refused" && old.hash === null && s.replacementLedger > old.expiry);
+assert(old.status === "refused" && old.hash === null);
+if (through !== "upgrade") assert(s.replacementLedger > old.expiry);
+const stop = s.attempts.findIndex(a => a.step === through && a.status === "SUCCESS");
+assert(stop >= 0, "Missing successful " + through);
 
 function checkBalances(op, step) {
   const changes = [];
@@ -61,7 +76,7 @@ function checkBalances(op, step) {
   assert.deepEqual(changes.sort(), expected.sort());
 }
 
-for (const a of s.attempts) {
+for (const a of through === "pay" ? s.attempts : s.attempts.slice(0, stop + 1)) {
   if (!a.hash) continue;
   const r = await net.server.getTransaction(a.hash);
   assert(r.status !== "NOT_FOUND", a.step + " unavailable. Check Testnet retention.");
@@ -137,7 +152,15 @@ for (const a of s.attempts) {
   }
   checkBalances(meta, a.step);
 }
-assert(successful.has("pay") && successful.has("fund"));
-assert.equal(transfers, 1);
-if (!local) assert.equal(total.toString(), evidence.fees.totalStroops);
-console.log("One vendor transfer across supplied receipts. Total fees in stroops", String(total));
+for (const step of ["accounts", "invoice-code", "invoice", "verifier", "owner", "router", "pool",
+  "IN", "BILL", "quote", "mint-IN", "mint-BILL", "post-on", "post-off", "upgrade"]) {
+  assert(successful.has(step), "Missing setup step " + step);
+}
+assert.equal(successful.has("fund"), through !== "upgrade");
+assert.equal(successful.has("pay"), through === "pay");
+assert.equal(transfers, through === "pay" ? 1 : 0);
+if (!local && through === target) {
+  assert.equal(total.toString(), evidence.fees.totalStroops);
+  assert.equal(s.attempts.at(-1).step, target);
+}
+console.log(s.orderId, "through", through, "vendor transfers", transfers, "fees in stroops", String(total));

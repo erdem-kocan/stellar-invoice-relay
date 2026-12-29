@@ -144,3 +144,60 @@ CODEPIN’s `make verify-fleet-live` matched RPC receipts and current identities
 | [Fresh H2 on pool 1](https://stellar.expert/explorer/testnet/tx/b95194b04288c2ef234fd73d9afd1a5e614825f5b9c3fe7c948e252c50a37be9) | 6504756 | −100 IN, +201 OUT |
 
 Separately, `npm run verify:funding` rechecked 17 existing INV-201 transactions and one vendor transfer. That trial used BILL and its own pool. Fleet’s OUT never funded this invoice.
+
+## Attested invoice adapter
+
+An AI agent integrated [CODEPIN c50e3ae](https://github.com/karagozemin/CODEPIN/commit/c50e3aef7b5bcdeaa729f78c6eaf231a7ee3e864) at the request of the project owner. Invoice Relay commits [1b07ab3](https://github.com/erdem-kocan/stellar-invoice-relay/commit/1b07ab3cd6ef5b39b80905a1d062b5dca6f64c6d) and [d487235](https://github.com/erdem-kocan/stellar-invoice-relay/commit/d487235e747d1de9cfa14e068efa117a51a2da1e) contain the integration and regression checks. We selected the [attested deployment manifest](https://github.com/karagozemin/CODEPIN/blob/c50e3aef7b5bcdeaa729f78c6eaf231a7ee3e864/deployments/testnet-v2-attested.json) and checked its direct Wasm hash through RPC. This exercise did not independently rebuild the guard or verify CI provenance.
+
+### Local host and archived inputs
+
+On 2026-12-29 UTC, Node 24.22.2 ran four V1 tests and 15 funding tests under each deployment. The funding tests include fresh Ed25519 signatures, cross-deployment rejection and restart checks. We decoded the actual archived failure diagnostics with the relay’s Stellar SDK and passed them to the selected adapter.
+
+| Input | Experimental | Attested |
+| --- | --- | --- |
+| [Fleet failure](https://stellar.expert/explorer/testnet/tx/3a54fa47c0016a3e704bea631de17a610e047f007e24686e54e61e45a201bfda) | hold | owner-review 4204 |
+| [Earlier swap failure](https://stellar.expert/explorer/testnet/tx/32b51594ad0861357c3da653a8593db857f240be6fc9a2fefcd3b81132a85f0f) | owner-review 4204 | hold |
+| Unknown submission outcome | lookup-receipt | lookup-receipt |
+| Missing events or malformed first event | hold | hold |
+
+The two archived failures were submitted by CODEPIN. Neither belongs to INV-202. The hosted MCP check matched three historical receipts and two sample calls. It received no new order data.
+
+### INV-202 on Stellar Testnet
+
+The requester authorized a new disposable setup and a controlled upgrade. The relay used its own directly deployed pool, a new BILL issuer and the same attested SwapGuard address as Fleet. No shared Fleet pool was modified. The test pool permits unrestricted updates and payouts. Only disposable Testnet assets belong here.
+
+The following were **enforcing RPC simulations**. No transaction was sent for any row. Each rejection had the configured SwapGuard as its diagnostic emitter.
+
+| Ledger | Signed order or control, in base units | Adapter outcome |
+| --- | --- | --- |
+| 6512246 | Debit 100 with cap 99 | owner-review 4206 |
+| 6512246 | Output 200 with floor 201 | owner-review 4207 |
+| 6512248 | Pool changed during payout | owner-review 4205 |
+| 6512249 | Debit 100, cap 100, floor 200 | Returned 200 |
+| 6512250 | Same authorization after [pool upgrade](https://stellar.expert/explorer/testnet/tx/5a377239abc881b36de16454e6758d8686c224d2385d1c2f5c06f7d523b90452) | owner-review 4204 |
+
+The new quote was 201. The treasury still held 100 IN and zero BILL, and the invoice receipt was zero. The CLI returned `wait` at expiry ledger 6512261 and `review` at 6512263. The old signature was never submitted.
+
+The [INV-202 evidence](inv-202.json) lists transaction hashes and public trial identifiers. Through the upgrade, the verifier checked 15 submitted transactions, zero vendor transfers and 836,200 stroops in fees. This excludes Friendbot. Simulation results and timing of consent are client observations. RPC alone cannot establish them.
+
+Separately, `npm run check:fleet` retrieved Fleet’s failed receipt at ledger 6504724 and routed its diagnostics as in the table. The attested adapter accepted the fresh authorization at its historical receipt ledger and the experimental adapter rejected that order. Live discovery at 6512286 identified the shared pool, rejected the stale pin set and accepted the replacement pins in an unsigned proposal.
+
+### Reproduce without submitting transactions
+
+From the repository root with Node 22.12+ and npm, run the following. The two test commands use local signatures. The last three commands require retained Testnet records. A missing record is inconclusive.
+
+```sh
+npm ci
+npm run setup:funding
+npm test
+npm run test:funding
+npm run check:fleet
+npm run verify:funding
+npm run verify:attested -- --through-upgrade
+```
+
+Setup upgrades the previous clean detached CODEPIN checkout to the [pinned revision](../funding/codepin-revision). A clean second clone also installed both dependency trees and passed the four original tests and both sets of 15 funding tests. An early verifier revision assumed the published INV-201 evidence included private journal nonce fields. The comparison now runs only for `--local`. The public verifier rechecked all 17 INV-201 submissions and one vendor transfer.
+
+### Optional new disposable run
+
+Use a fresh checkout, build the invoice as in the [original setup](../README.md#reproduce), then use the [trial procedure](codepin-v2-review.md#fresh-trial-with-real-testnet-writes) with `npm run fund:attested` in place of `npm run fund`, and `npm run verify:attested -- --local` for a completed trial. This selects INV-202 throughout. The initial setup and held-order commands write to Testnet. Review the full replacement hash after reconciling the previous attempt and waiting for expiry. Approve funding and the vendor transfer separately. Stop on any unknown outcome. Never reuse a journal, delete it to retry or copy disposable keys into the evidence.
