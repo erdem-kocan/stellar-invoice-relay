@@ -3,19 +3,20 @@ import { randomBytes } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { Address, Asset, Keypair, Networks, Operation, TransactionBuilder, scValToNative, xdr, type Transaction } from "@stellar/stellar-sdk";
 import { ed25519Signer, executableOf, friendbot, i128, invokeOp, liveDeployment, signerScVal } from "codepin-sdk";
-import manifest from "../.local/codepin/deployments/testnet-experiment.json" with { type: "json" };
+import { route } from "./deployment.js";
 import { addr, sha256 } from "../src/approval.js";
 import { net } from "../src/testnet.js";
 import { save, type Attempt } from "./journal.js";
 
-export const dir = ".local/INV-201";
+export const dir = ".local/" + route.orderId;
 export const journal = dir + "/journal.json";
 export const keys = dir + "/disposable.key";
-export const d = manifest;
+export const d = route.manifest;
 export const wasm = d.wasm;
 export const invoiceCode = () => readFileSync("build/v1/invoice.wasm");
 export type State = {
-  orderId: "INV-201";
+  orderId: typeof route.orderId;
+  swapGuard?: string;
   replacementLedger?: number;
   attempts: Attempt[];
   admin: string; vendor: string; relayer: string;
@@ -80,7 +81,7 @@ export async function setup() {
   const input = new Asset("IN", admin.publicKey());
   const bill = new Asset("BILL", admin.publicKey());
   const s: State = {
-    orderId: "INV-201", attempts: [], simulations: [], snapshots: {},
+    orderId: route.orderId, swapGuard: d.guard, attempts: [], simulations: [], snapshots: {},
     admin: admin.publicKey(), vendor: vendor.publicKey(), relayer: relayer.publicKey(),
     input: input.contractId(Networks.TESTNET), bill: bill.contractId(Networks.TESTNET),
     invoiceHash: sha256(code), guardV1: v1.id, guardV1Hash: v1.wasm,
@@ -131,7 +132,7 @@ export async function snapshot(s: State, payer: Keypair): Promise<Balances> {
   const [input, bill, poolInput, poolBill, vendor, receipt] = await Promise.all([
     balance(s.input, s.owner), balance(s.bill, s.owner), balance(s.input, s.pool),
     balance(s.bill, s.pool), balance(s.bill, s.vendor),
-    value(s.invoice, "receipt", [addr(s.owner), xdr.ScVal.scvU32(201)]),
+    value(s.invoice, "receipt", [addr(s.owner), xdr.ScVal.scvU32(route.invoiceId)]),
   ]);
   return { input, bill, poolInput, poolBill, vendor, receipt };
 }

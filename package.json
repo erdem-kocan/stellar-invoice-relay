@@ -8,8 +8,10 @@
     "testnet": "tsc && node dist/src/demo.js",
     "verify": "tsc && node dist/src/verify.js",
     "setup:funding": "sh funding/setup.sh",
-    "test:funding": "tsc -p funding && .local/codepin/sdk/node_modules/.bin/tsx --test funding/*.test.ts",
-    "fund": "tsc && .local/codepin/sdk/node_modules/.bin/tsx funding/run.ts",
+    "test:funding": "tsc -p funding && RELAY_DEPLOYMENT=experimental npm run test:route && RELAY_DEPLOYMENT=attested npm run test:route",
+    "test:route": ".local/codepin/sdk/node_modules/.bin/tsx --test funding/*.test.ts",
+    "fund": "tsc && RELAY_DEPLOYMENT=experimental .local/codepin/sdk/node_modules/.bin/tsx funding/run.ts",
+    "fund:attested": "tsc && RELAY_DEPLOYMENT=attested .local/codepin/sdk/node_modules/.bin/tsx funding/run.ts",
     "verify:funding": "tsc && node funding/verify.mjs",
     "check:mcp": "node funding/mcp/check.mjs"
   },

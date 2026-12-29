@@ -1,6 +1,7 @@
 import { reconcile, settle } from "./settle.js";
 import assert from "node:assert/strict";
-import { existsSync, unlinkSync } from "node:fs";
+import { checkJournal } from "./deployment.js";
+import { existsSync, readFileSync, unlinkSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { Address, Keypair } from "@stellar/stellar-sdk";
 import { net } from "../src/testnet.js";
@@ -13,7 +14,7 @@ async function main() {
   assert.equal(optIn, "--disposable-testnet", "Explicit Testnet opt-in required");
   assert(["init", "hold", "replace", "pay", "status"].includes(command), "Unknown command");
   const git = (...args: string[]) => execFileSync("git", ["-C", ".local/codepin", ...args], { encoding: "utf8" }).trim();
-  assert.equal(git("rev-parse", "HEAD"), "c18c6f964778a304e6080cd2d037a024a88fb824");
+  assert.equal(git("rev-parse", "HEAD"), readFileSync("funding/codepin-revision", "utf8").trim());
   assert.equal(git("status", "--porcelain", "--untracked-files=no"), "");
   await locked(dir, async () => {
     if (command === "init") {
@@ -21,7 +22,7 @@ async function main() {
       return setup();
     }
     const s: State = read(journal);
-    assert.equal(s.orderId, "INV-201");
+    checkJournal(s);
     const guard = await network(command === "hold" || command === "replace");
     assert.equal(guard.id, s.guardV1);
     assert.equal(guard.wasm, s.guardV1Hash);

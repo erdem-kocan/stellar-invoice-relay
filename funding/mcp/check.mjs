@@ -1,10 +1,11 @@
+import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 
 // Never accept a user-supplied entry, journal or endpoint.
-const revision = "c18c6f964778a304e6080cd2d037a024a88fb824";
+const revision = readFileSync("funding/codepin-revision", "utf8").trim();
 function published(name) {
   return JSON.parse(execFileSync("git", [
     "-C", ".local/codepin", "show", revision + ":docs/review/" + name + ".json",

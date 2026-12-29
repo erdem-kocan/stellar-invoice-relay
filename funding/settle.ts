@@ -5,6 +5,7 @@ import { ed25519Signer } from "codepin-sdk";
 import { approve, sha256 } from "../src/approval.js";
 import { prepareRelay } from "../src/relay.js";
 import { net } from "../src/testnet.js";
+import { route } from "./deployment.js";
 import { confirm, deltas, nextStep, save } from "./journal.js";
 import { invoiceCode, journal, lookup, send, snapshot, wasm, type State, type Balances } from "./network.js";
 import { initial, profile, review, signSwap, terms } from "./swap.js";
@@ -58,7 +59,7 @@ export async function settle(command: string, s: State, payer: Keypair, owner: K
   if (command === "replace") {
     assert.equal(action, "review", "Wait for expiry and reconcile the journal first");
     await review(s, payer, true);
-    await consent("Keep the displayed terms for INV-201? Type the complete replacement pool hash to sign and submit only the swap.", wasm.replacement);
+    await consent("Keep the displayed terms for " + route.orderId + "? Type the complete replacement pool hash to sign and submit only the swap.", wasm.replacement);
     await review(s, payer, true);
     assert.equal(await reconcile(s, payer), "review");
     const p = await profile(s, owner, payer);
@@ -78,10 +79,10 @@ export async function settle(command: string, s: State, payer: Keypair, owner: K
   assert.equal(command, "pay");
   assert.equal(action, "pay", "Require a confirmed funding receipt and an unpaid invoice");
   assert.equal(sha256(invoiceCode()), s.invoiceHash);
-  const invoice = { account: s.owner, target: s.invoice, token: s.bill, vendor: s.vendor, id: 201, amount: 200n };
+  const invoice = { account: s.owner, target: s.invoice, token: s.bill, vendor: s.vendor, id: route.invoiceId, amount: 200n };
   const reviewV1 = { guard: s.guardV1, expectedWasm: s.invoiceHash };
   console.log(invoice, reviewV1, "BILL issuer", s.admin);
-  const text = "PAY 201 200 BILL " + s.vendor;
+  const text = "PAY " + invoice.id + " 200 BILL " + s.vendor;
   await consent("Approve this separate V1 payment in base units by typing " + text, text);
   assert.equal(await reconcile(s, payer), "pay");
   await profile(s, owner, payer);

@@ -5,13 +5,14 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { randomBytes } from "node:crypto";
 import { Address, Keypair, Networks } from "@stellar/stellar-sdk";
-import { checkOrder, nextAction, replacement } from "../.local/codepin/sdk/review/invoice.js";
+import { route } from "./deployment.js";
 import { compareSwap, decodeSwap } from "../.local/codepin/sdk/src/index.js";
 import { d, wasm } from "./network.js";
 import { confirm, deltas, locked, nextStep, read, save, type Attempt } from "./journal.js";
 import { initial, pins, signSwap } from "./swap.js";
 import { funded, paid } from "./settle.js";
 
+const { checkOrder, nextAction, replacement } = route.adapter;
 const contract = () => Address.contract(randomBytes(32)).toString();
 const signer = Keypair.random();
 const owner = contract();

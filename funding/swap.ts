@@ -5,11 +5,13 @@ import {
   ed25519Signer, invokeOp as candidateOp, randomNonce, relayDecision,
   signOzAuthEntry, swapV2, type SwapTerms, type ReviewAccount,
 } from "../.local/codepin/sdk/src/index.js";
-import { checkOrder, invoiceQuote, nextAction, replacement } from "../.local/codepin/sdk/review/invoice.js";
+import { route } from "./deployment.js";
 import { net } from "../src/testnet.js";
 import { sha256 } from "../src/approval.js";
 import { d, journal, snapshot, sourceTx, wasm, type State } from "./network.js";
 import { save } from "./journal.js";
+
+const { checkOrder, invoiceQuote, nextAction, replacement } = route.adapter;
 
 export const terms = (s: State): SwapTerms => ({
   guard: d.guard, owner: s.owner, receiver: s.owner, router: s.router, pool: s.pool,
@@ -55,6 +57,8 @@ export async function review(s: State, payer: Keypair, fresh: boolean) {
 }
 
 export async function signSwap(t: SwapTerms, fresh: boolean, p: ReviewAccount, owner: Keypair, ledger: number) {
+  assert.equal(t.guard, d.guard);
+  assert.equal(p.guard, d.guard);
   const selected = pins(t, fresh);
   const call = swapV2(t, selected);
   const nonce = randomNonce();
@@ -79,14 +83,15 @@ async function simulate(s: State, payer: Keypair, name: string, op: xdr.Operatio
   const error = rpc.Api.isSimulationError(r);
   const decision = error ? relayDecision("simulation", events, "", undefined, d.guard) : null;
   const output = rpc.Api.isSimulationSuccess(r) && r.result ? Number(scValToNative(r.result.retval)) : null;
+  const action = error ? nextAction("simulation", events) : null;
   const record = { name, stage: "simulation", ledger: r.latestLedger, hash: null,
-    status: error ? "rejected" : "simulated", output, decision };
+    status: error ? "rejected" : "simulated", output, decision, action };
   console.log(record);
   s.simulations.push(record);
   save(journal, s);
   if (expected) {
     assert(error && decision?.emitter === d.guard && decision.code === expected, "Guard evidence missing or different");
-    assert.deepEqual(nextAction("simulation", events), { kind: "owner-review", code: expected });
+    assert.deepEqual(action, { kind: "owner-review", code: expected });
   } else assert.equal(output, 200);
 }
 
