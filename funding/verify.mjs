@@ -42,7 +42,8 @@ if (through !== "upgrade") assert(s.replacementLedger > old.expiry);
 const stop = s.attempts.findIndex(a => a.step === through && a.status === "SUCCESS");
 assert(stop >= 0, "Missing successful " + through);
 
-function checkBalances(op, step) {
+function checkBalances(op, attempt) {
+  const { step } = attempt;
   const changes = [];
   for (const { type, value } of op.changes) {
     const line = value.data?.trustLine;
@@ -58,7 +59,14 @@ function checkBalances(op, step) {
     const [tag, holder] = scValToNative(cd.key);
     if (contract === s.invoice) {
       assert.deepEqual([tag, holder], [s.owner, invoiceId]);
-      changes.push([type, "receipt", scValToNative(cd.val)]);
+      const version = scValToNative(cd.val);
+      changes.push([type, "receipt", version]);
+      if (attested && !local) {
+        assert.deepEqual(evidence.receipt, {
+          transaction: attempt.hash, ledger: attempt.ledger, contract, payer: tag,
+          invoiceId: holder, version, keyXdr: cd.key.toXDR("base64"), valueXdr: cd.val.toXDR("base64"),
+        });
+      }
     } else if (tag === "Balance") {
       const asset = contract === s.bill ? "bill" : contract === s.input ? "input" : "?";
       const who = holder === s.pool ? "pool" : holder === s.owner ? "owner" : "?";
@@ -93,6 +101,15 @@ for (const a of through === "pay" ? s.attempts : s.attempts.slice(0, stop + 1)) 
   assert(!successful.has(a.step));
   successful.add(a.step);
   assert.equal(tx.source, ["accounts", "fund", "pay"].includes(a.step) ? s.relayer : s.admin);
+  if (attested && a.step === "accounts") {
+    const [, vendor, trust] = tx.operations;
+    assert.equal(vendor.type, "createAccount");
+    assert.equal(vendor.destination, s.vendor);
+    assert.equal(trust.type, "changeTrust");
+    assert.equal(trust.source, s.vendor);
+    assert.equal(trust.line.code, "BILL");
+    assert.equal(trust.line.issuer, s.admin);
+  }
   assert.equal(r.resultMetaXdr.type, "v4");
   const [meta] = r.resultMetaXdr.value.operations;
   const versions = { invoice: s.invoiceHash, router: wasm.router, pool: wasm.pool, owner: wasm.account, verifier: wasm.verifier };
@@ -150,7 +167,7 @@ for (const a of through === "pay" ? s.attempts : s.attempts.slice(0, stop + 1)) 
     assert.deepEqual(moves, [[s.bill, s.owner, s.vendor, "BILL:" + s.admin, 200n]]);
     assert.equal(scValToNative(r.returnValue), 1);
   }
-  checkBalances(meta, a.step);
+  checkBalances(meta, a);
 }
 for (const step of ["accounts", "invoice-code", "invoice", "verifier", "owner", "router", "pool",
   "IN", "BILL", "quote", "mint-IN", "mint-BILL", "post-on", "post-off", "upgrade"]) {
@@ -159,6 +176,10 @@ for (const step of ["accounts", "invoice-code", "invoice", "verifier", "owner", 
 assert.equal(successful.has("fund"), through !== "upgrade");
 assert.equal(successful.has("pay"), through === "pay");
 assert.equal(transfers, through === "pay" ? 1 : 0);
+if (attested && through === "pay") {
+  assert.deepEqual(s.snapshots.funded, { input: 0, bill: 201, poolInput: 100, poolBill: 799, vendor: 0, receipt: 0 });
+  assert.deepEqual(s.snapshots.paid, { ...s.snapshots.funded, bill: 1, vendor: 200, receipt: 1 });
+}
 if (!local && through === target) {
   assert.equal(total.toString(), evidence.fees.totalStroops);
   assert.equal(s.attempts.at(-1).step, target);

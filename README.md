@@ -23,11 +23,19 @@ The [original finding](https://github.com/erdem-kocan/stellar-invoice-relay/blob
 
 The [deployment selection](funding/deployment.ts) applies to quotes, signed orders, pool replacements and diagnostics. Each command checks the order identity when resuming. An unknown submission still needs a receipt lookup. If the treasury already received BILL, retrying a failed vendor payment must skip the swap.
 
-**What still costs integration time** is explaining a hold. `nextAction` returns the same `hold` for missing diagnostics and an unfamiliar guard. Our [simulation code](funding/swap.ts) also calls `relayDecision` to capture the emitter and reason for the operator. Returning that detail alongside the action would save a second decode. Packaging the adapter with the SDK would also remove the pinned source checkout and separate build.
+### Integration assessment after INV-202
 
-This requested, AI-operated Testnet exercise uses a disposable single-signer OZ account. It covers funding and a separate V1 payment path. A treasury that requires both to happen atomically needs a different design.
+**I would use the attested adapter for queued treasury funding when the treasury can hold BILL between approvals.** The useful decision is whether finance needs to review a changed pool before the relay spends a fee. Once funding settles, the relay can work on the vendor payment alone. A service that promises immediate vendor delivery needs an atomic settlement design.
 
-[INV-202 funding receipt and balances](docs/test-log.md#inv-202-funding-receipt) · [Integration checks and reproduction](docs/test-log.md#attested-invoice-adapter) · [Earlier Fleet replay](docs/test-log.md#fleet-review)
+Three gaps matter before expanding this prototype.
+
+1. **Explain why an order is on hold.** Missing diagnostics and an unexpected emitter both produce `hold`. Our [simulation handler](funding/swap.ts) decodes the events again with `relayDecision`. Returning the reason and emitter with the action would let an operator distinguish missing evidence from the wrong deployment. A packaged SDK export would also remove the separate checkout and build.
+2. **Bind funding to the business order.** The swap approval names the treasury as receiver. The vendor and invoice ID appear in the separate [payment approval](src/approval.ts). A multi-invoice service needs a durable allocation of each funding transaction to its invoice, or two workers could count the same treasury credit toward different bills.
+3. **Make recovery work across hosts.** The [local journal](funding/journal.ts) coordinates one worktree. A shared relay needs a durable order lock, receipt lookup and a way to investigate missing RPC history. The [invoice contract](contract/src/lib.rs) records a version per payer and invoice ID. Reconciliation still needs the transfer event to confirm the asset, recipient and amount.
+
+This is an AI-operated evaluation of a disposable single-signer OZ account on Testnet. The requester approved funding and payment separately.
+
+[INV-202 payment and receipt](docs/test-log.md#inv-202-vendor-payment-and-receipt) · [Funding and balances](docs/test-log.md#inv-202-funding-receipt) · [Evidence JSON](docs/inv-202.json) · [Read-only verification](docs/test-log.md#reproduce-without-submitting-transactions) · [Earlier Fleet replay](docs/test-log.md#fleet-review)
 
 ## Optional V2 funding for invoice 201
 

@@ -1,9 +1,9 @@
 {
   "network": "Stellar Testnet",
   "codepin": "c50e3aef7b5bcdeaa729f78c6eaf231a7ee3e864",
-  "through": "fund",
+  "through": "pay",
   "fees": {
-    "totalStroops": "1502906"
+    "totalStroops": "1541017"
   },
   "trial": {
     "orderId": "INV-202",
@@ -163,6 +163,15 @@
         "feeStroops": "666706",
         "expiry": 6512453,
         "entryDigest": "99cbf8288e881e0817e436ba1f79057770f9e3e07db0764aebf17f2dbb791760"
+      },
+      {
+        "step": "pay",
+        "status": "SUCCESS",
+        "hash": "711953bc77b4ceda04b0ba7bcf37bccea6d8ee1fb15fba8945393359f2be4218",
+        "ledger": 6512496,
+        "feeStroops": "38111",
+        "expiry": 6512507,
+        "entryDigest": "775b54136eea3fbd87b0258a7b255e0527ed3cac2744101d70fa953597386ce9"
       }
     ],
     "replacementLedger": 6512441,
@@ -190,7 +199,25 @@
         "poolBill": 799,
         "vendor": 0,
         "receipt": 0
+      },
+      "paid": {
+        "input": 0,
+        "bill": 1,
+        "poolInput": 100,
+        "poolBill": 799,
+        "vendor": 200,
+        "receipt": 1
       }
     }
+  },
+  "receipt": {
+    "transaction": "711953bc77b4ceda04b0ba7bcf37bccea6d8ee1fb15fba8945393359f2be4218",
+    "ledger": 6512496,
+    "contract": "CBOHYKAPC63HULV3WZBCXGRJUV45E7QIH7JYOVI4NM74KXTHHYPRJI3L",
+    "payer": "CDYIZ44WSNQML5MX7XXPPXQSLYOMYMY63DLLWDUM6CX4Q3XZBCAON2QD",
+    "invoiceId": 202,
+    "version": 1,
+    "keyXdr": "AAAAEAAAAAEAAAACAAAAEgAAAAHwjPOWk2DF9Zf97vfeEl4czDMe2Na7Dozwr8hu+QiA5gAAAAMAAADK",
+    "valueXdr": "AAAAAwAAAAE="
   }
 }
