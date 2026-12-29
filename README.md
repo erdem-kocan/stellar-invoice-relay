@@ -8,6 +8,16 @@ This TypeScript application evaluates [CODEPIN](https://github.com/karagozemin/C
 
 [Original 13 Testnet transactions](docs/test-log.md) · [Balances and receipts](docs/test-log.md#payment-outcomes) · [Developer review](docs/review.md) · [Dependency issue](https://github.com/karagozemin/CODEPIN/issues/1)
 
+## Would Fleet help Invoice Relay?
+
+**Yes, while a funding order waits for submission.** The most useful part of the [Fleet demo](https://codepin-app.vercel.app/#/fleet/held) is the direct pool beside the five shared pools. One publication can change all five without changing their addresses. Even a quote of 201 OUT against a minimum of 200 says nothing about whether finance approved the new code.
+
+For a queue, recheck each order’s signed pins before spending the relay fee. Flag orders whose pool hash changed and leave unrelated routes alone. The held swap only used pool 1. If a submission times out, look up the saved transaction hash first. If funding succeeded and the vendor payment failed, retry only the payment.
+
+**One change would make integration easier.** Let the [invoice adapter](https://github.com/karagozemin/CODEPIN/blob/7c816dee1b357b24346faa88fdda30ee400e3aad/sdk/review/invoice.ts) take one trusted deployment for quoting, order checks and error handling. Today it assumes the experimental guard, so Fleet’s version error lands in a generic hold. Show how to use the attested guard to send a confirmed mismatch back to finance while keeping errors from unknown contracts on hold.
+
+[AI-assisted replay and read-only checks](docs/test-log.md#fleet-review) · No new swap or invoice payment.
+
 ## Optional V2 funding for invoice 201
 
 CODEPIN’s builder requested this AI-assisted follow-up through an acquaintance. An AI agent ran the CLI. The requester confirmed the replacement hash and vendor payment separately. The treasury exchanged 100 IN for 201 BILL, paid the vendor 200 BILL through V1 and retained one base unit. These were separate Testnet transactions.

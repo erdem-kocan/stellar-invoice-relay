@@ -82,3 +82,65 @@ Environment was macOS arm64, Node 24.22.2, npm 11.19.1, TypeScript 7.1.2, Rust 1
 - Early TypeScript checks failed on Buffer-only assumptions and an invalid ScVal accessor in my client. Accepting Uint8Array, converting hashes explicitly and using `scValToNative` resolved them. The initial contract build warned about a deprecated deployer method. Switching to `update_current_contract` removed the warning. The final locked build produced two 1,536-byte artifacts.
 - `npm test` compiled the client and passed 4 of 4 offline tests, including the real Ed25519 signature check and changed-version and changed-amount negatives. Repeated after `npm ci` with the same result. No mocked authorizations.
 - A clean clone of integration commit `e9da51d` in a separate temporary directory reproduced both Wasm hashes with the installed CLI. It also passed `npm ci`, all four local tests and the 13-transaction RPC check. This was a read-only recheck of the original Testnet run. I did not reinstall the pre-existing compiler or CLI.
+
+## Fleet review
+
+On 2026-12-29 UTC an AI agent ran the requested review against Invoice Relay [cc965d6](https://github.com/erdem-kocan/stellar-invoice-relay/tree/cc965d65b6ceddd4a22e4867a72b662b94d2b15a) and CODEPIN [7c816de](https://github.com/karagozemin/CODEPIN/tree/7c816dee1b357b24346faa88fdda30ee400e3aad). No wallet setup, signing of new Testnet transactions or submissions.
+
+### Local checks and hosted replay
+
+- Invoice Relay passed 4 tests with `npm test` and 12 with `npm run test:funding`. The funding SDK stayed at [c18c6f9](https://github.com/karagozemin/CODEPIN/tree/c18c6f964778a304e6080cd2d037a024a88fb824).
+- CODEPIN’s `make verify-fleet` checked the [archived XDR](https://github.com/karagozemin/CODEPIN/blob/7c816dee1b357b24346faa88fdda30ee400e3aad/docs/review/fleet.json) offline. In CODEPIN’s `e2e/`, `APP_URL=https://codepin-app.vercel.app/ FLEET_PAGES=https://karagozemin.github.io/CODEPIN/fleet/ npm run fleet` passed in Chrome at 320, 390, 1024 and 1440 px, including the replay and static fallback.
+- With the recorded router and pool hashes, two SAC pins and wallet balances, the pinned SDK’s `compareSwap` flagged only pool 1 in the held route. The direct control and fresh route were consistent. Pools 2–5 were observations outside the signed route.
+- Both revisions of `nextAction` returned `hold` for the held receipt. On the same diagnostics, `relayDecision` returned `investigate` with the experimental guard and `review` for version error 4204 with the attested guard. Empty diagnostics still returned `investigate`. The adapter safely stops on an unfamiliar emitter.
+
+To reproduce the local comparison after `npm run setup:funding`, place CODEPIN at the revision above in a sibling directory named `CODEPIN`. Run from Invoice Relay. The guard ID comes from the deployment manifest, independently of the diagnostic events.
+
+```sh
+.local/codepin/sdk/node_modules/.bin/tsx --input-type=module <<'JS'
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { compareSwap, relayDecision } from "./.local/codepin/sdk/src/index.ts";
+import { nextAction } from "./.local/codepin/sdk/review/invoice.ts";
+const read = path => JSON.parse(readFileSync("../CODEPIN/" + path, "utf8"));
+const f = read("docs/review/fleet.json");
+const { guard } = read("deployments/testnet-v2-attested.json");
+assert.equal(f.terms.guard, guard);
+for (const step of [f.stale, f.unchanged, f.fresh]) {
+  const { approval, receipt, before, after } = step;
+  const codes = s => ({
+    [approval.router]: s.router.slice(5), [approval.pool]: s.pool.slice(5),
+    [approval.input]: "sac", [approval.output]: "sac"
+  });
+  const result = compareSwap(approval, {
+    ledger: receipt.ledger, before: codes(before), after: codes(after),
+    start: [before.input, before.output], end: [after.input, after.output]
+  });
+  console.log(receipt.ledger, result);
+  assert.equal(result.status, step === f.stale ? "changed-before" : "consistent");
+  assert.deepEqual(result.pre, step === f.stale ? [f.terms.pool] : []);
+}
+const events = f.stale.receipt.diagnostics;
+assert.equal(nextAction("failed", events).kind, "hold");
+const experiment = JSON.parse(readFileSync(".local/codepin/deployments/testnet-experiment.json", "utf8"));
+assert.notEqual(experiment.guard, guard);
+assert.equal(relayDecision("failed", events, "", undefined, experiment.guard).action, "investigate");
+assert.equal(relayDecision("failed", [], "", undefined, guard).action, "investigate");
+const d = relayDecision("failed", events, "", undefined, guard);
+assert.equal(d.emitter, guard);
+assert.equal(d.code, 4204);
+assert.equal(d.action, "review");
+JS
+```
+
+### Stellar Testnet, read only
+
+CODEPIN’s `make verify-fleet-live` matched RPC receipts and current identities at ledger 6508918. The app’s current-state check matched all six pools, publisher, guard and router at 6508921. These identity reads do not refresh historical quotes.
+
+| Recorded swap | Ledger | Wallet change in base units |
+| --- | ---: | --- |
+| [Held H1 on pool 1 after publication](https://stellar.expert/explorer/testnet/tx/3a54fa47c0016a3e704bea631de17a610e047f007e24686e54e61e45a201bfda) | 6504724 | SwapGuard #4204, zero swap movement, 17,820 stroops fee |
+| [Separate direct H1 control](https://stellar.expert/explorer/testnet/tx/6fcda2a089ecd37284ca4b17704b236df96a02adcff793054a67f09874db75ac) | 6504726 | −100 IN, +200 OUT |
+| [Fresh H2 on pool 1](https://stellar.expert/explorer/testnet/tx/b95194b04288c2ef234fd73d9afd1a5e614825f5b9c3fe7c948e252c50a37be9) | 6504756 | −100 IN, +201 OUT |
+
+Separately, `npm run verify:funding` rechecked 17 existing INV-201 transactions and one vendor transfer. That trial used BILL and its own pool. Fleet’s OUT never funded this invoice.
