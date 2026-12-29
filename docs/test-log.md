@@ -182,6 +182,20 @@ The [INV-202 evidence](inv-202.json) lists transaction hashes and public trial i
 
 Separately, `npm run check:fleet` retrieved Fleet’s failed receipt at ledger 6504724 and routed its diagnostics as in the table. The attested adapter accepted the fresh authorization at its historical receipt ledger and the experimental adapter rejected that order. Live discovery at 6512286 identified the shared pool, rejected the stale pin set and accepted the replacement pins in an unsigned proposal.
 
+### INV-202 funding receipt
+
+**Funded, awaiting separate payment approval.** On 2026-12-29 UTC the requester authorized only the Testnet swap. The agent checked the replacement pool Wasm `79fc04c8c4949fb99047071ae3ce07adfd010a1f948bf3354e12a198476f69f3` and confirmed the full hash in the CLI. The receiver was the original treasury `CDYIZ44WSNQML5MX7XXPPXQSLYOMYMY63DLLWDUM6CX4Q3XZBCAON2QD`. The signed maximum debit stayed at 100 IN and the minimum credit at 200 BILL. Both the quote and enforcing simulation returned 201 BILL.
+
+The relay observed ledger 6512441 before signing with a fresh nonce and expiry 6512453. The [funding transaction](https://stellar.expert/explorer/testnet/tx/4f7f7b1820e8edd2109893791a513204bdb4709f887e241a5c3c617ad17ba2fd) succeeded at ledger 6512442. The relayer paid 666,706 stroops. Fees across all 16 recorded transactions totaled 1,502,906 stroops, excluding Friendbot.
+
+| Checkpoint, base units | Treasury IN | Treasury BILL | Pool IN | Pool BILL | Vendor BILL | Invoice receipt |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Before signing, 6512440 | 100 | 0 | 0 | 1,000 | 0 | 0 |
+| After funding, 6512442 | 0 | 201 | 100 | 799 | 0 | 0 |
+| Status recheck, 6512444 | 0 | 201 | 100 | 799 | 0 | 0 |
+
+The RPC verifier checked the submitted envelope, authorization digest, route pins, transfer events and balance changes. It counted zero vendor transfers. The vendor balance and invoice receipt above are separate client reads. The CLI's `pay` status names the next available action. No vendor payment was signed or submitted. The [public evidence](inv-202.json) includes the balance snapshots and transaction identifiers.
+
 ### Reproduce without submitting transactions
 
 From the repository root with Node 22.12+ and npm, run the following. The two test commands use local signatures. The last three commands require retained Testnet records. A missing record is inconclusive.
@@ -193,7 +207,7 @@ npm test
 npm run test:funding
 npm run check:fleet
 npm run verify:funding
-npm run verify:attested -- --through-upgrade
+npm run verify:attested -- --through-fund
 ```
 
 Setup upgrades the previous clean detached CODEPIN checkout to the [pinned revision](../funding/codepin-revision). A clean second clone also installed both dependency trees and passed the four original tests and both sets of 15 funding tests. An early verifier revision assumed the published INV-201 evidence included private journal nonce fields. The comparison now runs only for `--local`. The public verifier rechecked all 17 INV-201 submissions and one vendor transfer.

@@ -27,7 +27,7 @@ The [deployment selection](funding/deployment.ts) applies to quotes, signed orde
 
 This requested, AI-operated Testnet exercise uses a disposable single-signer OZ account. It covers funding and a separate V1 payment path. A treasury that requires both to happen atomically needs a different design.
 
-[Integration checks and reproduction](docs/test-log.md#attested-invoice-adapter) · [Earlier Fleet replay](docs/test-log.md#fleet-review)
+[INV-202 funding receipt and balances](docs/test-log.md#inv-202-funding-receipt) · [Integration checks and reproduction](docs/test-log.md#attested-invoice-adapter) · [Earlier Fleet replay](docs/test-log.md#fleet-review)
 
 ## Optional V2 funding for invoice 201
 

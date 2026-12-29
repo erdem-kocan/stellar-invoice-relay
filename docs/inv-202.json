@@ -1,9 +1,9 @@
 {
   "network": "Stellar Testnet",
   "codepin": "c50e3aef7b5bcdeaa729f78c6eaf231a7ee3e864",
-  "through": "upgrade",
+  "through": "fund",
   "fees": {
-    "totalStroops": "836200"
+    "totalStroops": "1502906"
   },
   "trial": {
     "orderId": "INV-202",
@@ -154,7 +154,43 @@
         "hash": "5a377239abc881b36de16454e6758d8686c224d2385d1c2f5c06f7d523b90452",
         "ledger": 6512250,
         "feeStroops": "3602"
+      },
+      {
+        "step": "fund",
+        "status": "SUCCESS",
+        "hash": "4f7f7b1820e8edd2109893791a513204bdb4709f887e241a5c3c617ad17ba2fd",
+        "ledger": 6512442,
+        "feeStroops": "666706",
+        "expiry": 6512453,
+        "entryDigest": "99cbf8288e881e0817e436ba1f79057770f9e3e07db0764aebf17f2dbb791760"
       }
-    ]
+    ],
+    "replacementLedger": 6512441,
+    "snapshots": {
+      "before": {
+        "input": 100,
+        "bill": 0,
+        "poolInput": 0,
+        "poolBill": 1000,
+        "vendor": 0,
+        "receipt": 0
+      },
+      "refused": {
+        "input": 100,
+        "bill": 0,
+        "poolInput": 0,
+        "poolBill": 1000,
+        "vendor": 0,
+        "receipt": 0
+      },
+      "funded": {
+        "input": 0,
+        "bill": 201,
+        "poolInput": 100,
+        "poolBill": 799,
+        "vendor": 0,
+        "receipt": 0
+      }
+    }
   }
 }
